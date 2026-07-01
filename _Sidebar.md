@@ -1,4 +1,4 @@
-## FoodAssistant wiki
+## Pantry Raider wiki
 
 ### Overview
 - [Home](Home)
