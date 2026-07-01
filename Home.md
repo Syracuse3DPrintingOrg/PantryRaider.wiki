@@ -4,11 +4,11 @@
 
 A self-hosted food tracker that helps you manage what's in your fridge, reduce waste, and plan meals. Built to run entirely on your own hardware with no cloud dependency required.
 
-Licensed under [PolyForm Noncommercial 1.0](https://github.com/Syracuse3DPrinting/FoodAssistant/blob/main/LICENSE) - free for personal, educational, and non-commercial use.
+Licensed under [PolyForm Noncommercial 1.0](https://github.com/Syracuse3DPrinting/PantryRaider/blob/main/LICENSE) - free for personal, educational, and non-commercial use.
 
 ---
 
-![Inventory dashboard showing four storage panels with drag-and-drop](https://raw.githubusercontent.com/Syracuse3DPrinting/FoodAssistant/main/docs/screenshots/inventory.png)
+![Inventory dashboard showing four storage panels with drag-and-drop](https://raw.githubusercontent.com/Syracuse3DPrinting/PantryRaider/main/docs/screenshots/inventory.png)
 
 *Inventory dashboard: four storage panels (Refrigerated, Frozen, Room Temp, Pantry) with drag-and-drop moves, inline edits, and expiry badges.*
 
@@ -26,7 +26,7 @@ What Pantry Raider adds on top:
 - **Home Assistant integration** -- REST sensors, barcode scanner automations via keyboard_remote, and a Lovelace inventory dashboard
 - **Recipe suggestions from what you have** -- ranks your Mealie recipe library by how much of each recipe is already in stock; items expiring soon float to the top
 
-**Try it:** there's a self-contained [interactive demo](https://github.com/Syracuse3DPrinting/FoodAssistant/blob/main/docs/demo/index.html) (no backend, runs in your browser) that walks through the inventory, scanning, recipe suggestions, cameras, the unit converter, and the Stream Deck. It is deployed to Cloudflare and redeploys on every push (see [`docs/demo/README.md`](https://github.com/Syracuse3DPrinting/FoodAssistant/blob/main/docs/demo/README.md)); you can also open `docs/demo/index.html` locally.
+**Try it:** there's a self-contained [interactive demo](https://github.com/Syracuse3DPrinting/PantryRaider/blob/main/docs/demo/index.html) (no backend, runs in your browser) that walks through the inventory, scanning, recipe suggestions, cameras, the unit converter, and the Stream Deck. It is deployed to Cloudflare and redeploys on every push (see [`docs/demo/README.md`](https://github.com/Syracuse3DPrinting/PantryRaider/blob/main/docs/demo/README.md)); you can also open `docs/demo/index.html` locally.
 
 We stand on the shoulders of giants. See [About & Credits](/ui/about) in the app for the full list.
 
@@ -63,12 +63,12 @@ All AI features are optional. You can run Pantry Raider without any AI provider 
 
 | | |
 |---|---|
-| ![Inventory](https://raw.githubusercontent.com/Syracuse3DPrinting/FoodAssistant/main/docs/screenshots/inventory.png) | ![Add item / barcode scan](https://raw.githubusercontent.com/Syracuse3DPrinting/FoodAssistant/main/docs/screenshots/add.png) |
+| ![Inventory](https://raw.githubusercontent.com/Syracuse3DPrinting/PantryRaider/main/docs/screenshots/inventory.png) | ![Add item / barcode scan](https://raw.githubusercontent.com/Syracuse3DPrinting/PantryRaider/main/docs/screenshots/add.png) |
 | **Inventory**: stock grouped by storage, drag-to-move | **Add item**: barcode scan, photo analysis, manual entry |
-| ![Recipe suggestions](https://raw.githubusercontent.com/Syracuse3DPrinting/FoodAssistant/main/docs/screenshots/cook.png) | ![Meal plan](https://raw.githubusercontent.com/Syracuse3DPrinting/FoodAssistant/main/docs/screenshots/mealplan.png) |
+| ![Recipe suggestions](https://raw.githubusercontent.com/Syracuse3DPrinting/PantryRaider/main/docs/screenshots/cook.png) | ![Meal plan](https://raw.githubusercontent.com/Syracuse3DPrinting/PantryRaider/main/docs/screenshots/mealplan.png) |
 | **Cook**: recipes ranked by what's in stock | **Meal plan**: week view with Mealie integration |
-| ![Setup wizard](https://raw.githubusercontent.com/Syracuse3DPrinting/FoodAssistant/main/docs/screenshots/setup.png) | ![Expiring items](https://raw.githubusercontent.com/Syracuse3DPrinting/FoodAssistant/main/docs/screenshots/expiring.png) |
-| **Setup wizard**: configure providers and auth | **Expiring**: urgency-sorted view with HA sensor data |
+| ![Settings](https://raw.githubusercontent.com/Syracuse3DPrinting/PantryRaider/main/docs/screenshots/setup.png) | ![Expiring items](https://raw.githubusercontent.com/Syracuse3DPrinting/PantryRaider/main/docs/screenshots/expiring.png) |
+| **Settings**: AI provider, integrations, and auth | **Expiring**: urgency-sorted view with HA sensor data |
 
 ## How AI works in this app
 
@@ -99,7 +99,7 @@ curl -fsSL https://raw.githubusercontent.com/Syracuse3DPrinting/PantryRaider/mai
 
 Then open **http://YOUR-HOST:9284/setup** and follow the wizard: set a UI password (required by default), add your Grocy and AI provider keys, test, save.
 
-Prefer to do it by hand? Grab [`docker-compose.prod.yml`](https://github.com/Syracuse3DPrinting/FoodAssistant/blob/main/docker-compose.prod.yml), save it as `docker-compose.yml`, and run `docker compose up -d`.
+Prefer to do it by hand? Grab [`docker-compose.prod.yml`](https://github.com/Syracuse3DPrinting/PantryRaider/blob/main/docker-compose.prod.yml), save it as `docker-compose.yml`, and run `docker compose up -d`.
 
 **Bundled extras** are opt-in via profiles - add any you want to the `up` command:
 
@@ -122,7 +122,7 @@ Runs inside Home Assistant with the UI in the sidebar and no separate login - HA
 1. **Settings > Add-ons > Add-on Store**, open the three-dot menu, choose **Repositories**, and add `https://github.com/Syracuse3DPrinting/PantryRaider`.
 2. Install **Pantry Raider** and start it, then click **Open Web UI**.
 
-Install the community **Grocy** add-on first and point Pantry Raider at it in the wizard. Full details, including low-power AI options: [add-on docs](https://github.com/Syracuse3DPrinting/FoodAssistant/blob/main/homeassistant/addon/foodassistant/DOCS.md).
+Install the community **Grocy** add-on first and point Pantry Raider at it in the wizard. Full details, including low-power AI options: [add-on docs](https://github.com/Syracuse3DPrinting/PantryRaider/blob/main/homeassistant/addon/foodassistant/DOCS.md).
 
 ### Option 3 - Raspberry Pi appliance
 
@@ -182,9 +182,9 @@ For support, turn on **Settings > Security > Debug logging** to raise the log le
 
 ## Home Assistant
 
-**Running Home Assistant OS or Supervised?** Install Pantry Raider as an add-on so it lives in the HA sidebar with no separate login - HA authenticates the UI through Ingress. In HA go to **Settings > Add-ons > Add-on Store**, open the menu, choose Repositories, and add `https://github.com/Syracuse3DPrinting/PantryRaider`, then install Pantry Raider. Full instructions: [homeassistant/addon/foodassistant/DOCS.md](https://github.com/Syracuse3DPrinting/FoodAssistant/blob/main/homeassistant/addon/foodassistant/DOCS.md).
+**Running Home Assistant OS or Supervised?** Install Pantry Raider as an add-on so it lives in the HA sidebar with no separate login - HA authenticates the UI through Ingress. In HA go to **Settings > Add-ons > Add-on Store**, open the menu, choose Repositories, and add `https://github.com/Syracuse3DPrinting/PantryRaider`, then install Pantry Raider. Full instructions: [homeassistant/addon/foodassistant/DOCS.md](https://github.com/Syracuse3DPrinting/PantryRaider/blob/main/homeassistant/addon/foodassistant/DOCS.md).
 
-For a **standalone** install, see [homeassistant/README.md](https://github.com/Syracuse3DPrinting/FoodAssistant/blob/main/homeassistant/README.md) for REST sensors, automations, and the Lovelace dashboard.
+For a **standalone** install, see [homeassistant/README.md](https://github.com/Syracuse3DPrinting/PantryRaider/blob/main/homeassistant/README.md) for REST sensors, automations, and the Lovelace dashboard.
 
 ## Updating
 
@@ -292,4 +292,4 @@ Release notes are in [CHANGELOG.md](Changelog).
 
 ## License
 
-[PolyForm Noncommercial 1.0](https://github.com/Syracuse3DPrinting/FoodAssistant/blob/main/LICENSE) - free for personal, hobby, educational, and non-commercial use. Contact for commercial licensing.
+[PolyForm Noncommercial 1.0](https://github.com/Syracuse3DPrinting/PantryRaider/blob/main/LICENSE) - free for personal, hobby, educational, and non-commercial use. Contact for commercial licensing.

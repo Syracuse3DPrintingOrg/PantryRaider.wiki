@@ -108,7 +108,7 @@ SUBSYSTEM=="usb", ATTR{idVendor}=="0fd9", GROUP="plugdev", MODE="0660"
 
 The Python controller pins `streamdeck>=0.9.8`, because 0.9.5 does not recognise
 the USB product id used on current XL / Module 32 hardware. Setup and the
-controller service live in [`streamdeck/`](https://github.com/Syracuse3DPrinting/FoodAssistant/blob/main/streamdeck/README.md).
+controller service live in [`streamdeck/`](https://github.com/Syracuse3DPrinting/PantryRaider/blob/main/streamdeck/README.md).
 
 ## Accelerometer (optional auto-rotation)
 
@@ -133,5 +133,5 @@ For a fully headless scanner that submits directly without a focused browser
 field, the Home Assistant integration captures the scanner with the
 `keyboard_remote` integration and posts the barcode to Pantry Raider. That path
 requires Home Assistant OS or Supervised; see
-[homeassistant/barcode-scanner.md](https://github.com/Syracuse3DPrinting/FoodAssistant/blob/main/homeassistant/barcode-scanner.md) and
+[homeassistant/barcode-scanner.md](https://github.com/Syracuse3DPrinting/PantryRaider/blob/main/homeassistant/barcode-scanner.md) and
 [Platforms](Platforms).
