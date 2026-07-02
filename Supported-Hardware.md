@@ -76,7 +76,7 @@ interface on a headless box.
 | Stream Deck XL / Module 32 | 32 | Supported | Plenty of spare keys. |
 
 Setup, configuration, and the controller service live in
-[`streamdeck/`](https://github.com/Syracuse3DPrinting/PantryRaider/blob/main/streamdeck/README.md). The connection is plain USB and
+[`streamdeck/`](https://github.com/Syracuse3DPrintingOrg/PantryRaider/blob/main/streamdeck/README.md). The connection is plain USB and
 the driver is pure Python, so no Elgato software is involved.
 
 ### Cameras / photos

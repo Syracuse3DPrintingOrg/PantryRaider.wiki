@@ -70,7 +70,7 @@ unattended pull cannot move you onto a breaking release.
 
 | Service | Image | Tag | Port |
 |---------|-------|-----|------|
-| Pantry Raider | `ghcr.io/syracuse3dprinting/foodassistant` | `${FOODASSISTANT_TAG}` (default `latest`) | 9284 |
+| Pantry Raider | `ghcr.io/syracuse3dprintingorg/pantryraider` | `${FOODASSISTANT_TAG}` (default `latest`) | 9284 |
 | Grocy | `lscr.io/linuxserver/grocy` | `4.6.0` | 9383 |
 | Mealie | `ghcr.io/mealie-recipes/mealie` | `v3.19.2` | 9285 |
 | Ollama | `ollama/ollama` | `0.30.8` | 11434 |
@@ -143,6 +143,6 @@ scanner is captured with the `keyboard_remote` integration, an automation buffer
 the typed digits, and a `rest_command` posts the completed barcode to
 `/pending/scan` on the Pantry Raider LAN URL. `keyboard_remote` only works on
 Home Assistant OS / Supervised. See
-[homeassistant/barcode-scanner.md](https://github.com/Syracuse3DPrinting/PantryRaider/blob/main/homeassistant/barcode-scanner.md) for the
+[homeassistant/barcode-scanner.md](https://github.com/Syracuse3DPrintingOrg/PantryRaider/blob/main/homeassistant/barcode-scanner.md) for the
 full walkthrough, and remember the LAN-URL caveat above for all REST sensors and
 commands.

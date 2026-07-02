@@ -34,28 +34,28 @@ Scan these four codes in order, then the **Save** code at the bottom.
 The module watches for a change in brightness (something entering its view), scans, then
 goes back to watching. No button press. You can still press the button to scan manually.
 
-![Sensing Mode](https://raw.githubusercontent.com/Syracuse3DPrinting/PantryRaider/main/docs/hardware/img/waveshare/sensing-mode.png)
+![Sensing Mode](https://raw.githubusercontent.com/Syracuse3DPrintingOrg/PantryRaider/main/docs/hardware/img/waveshare/sensing-mode.png)
 
 ### 2. Non-scanning interval: 500 ms
 
 After a scan, how long the module waits before it starts watching again. The default is
 1 s; 500 ms feels snappier at a checkout-style flow.
 
-![Non-scanning interval 500 ms](https://raw.githubusercontent.com/Syracuse3DPrinting/PantryRaider/main/docs/hardware/img/waveshare/sensing-nonscan-interval-500ms.png)
+![Non-scanning interval 500 ms](https://raw.githubusercontent.com/Syracuse3DPrintingOrg/PantryRaider/main/docs/hardware/img/waveshare/sensing-nonscan-interval-500ms.png)
 
 ### 3. Enable "same barcode" delay
 
 Without this, leaving an item in front of the sensor re-scans it many times. This turns on
 a cooldown so the same barcode is not read again right away.
 
-![Enable same-barcode delay](https://raw.githubusercontent.com/Syracuse3DPrinting/PantryRaider/main/docs/hardware/img/waveshare/enable-same-barcode-delay.png)
+![Enable same-barcode delay](https://raw.githubusercontent.com/Syracuse3DPrintingOrg/PantryRaider/main/docs/hardware/img/waveshare/enable-same-barcode-delay.png)
 
 ### 4. Same-barcode delay: 3 seconds
 
 The cooldown length for the setting above. 3 s suits adding groceries one at a time. Use
 the 5 s code in the Optional section instead if you find items getting double-counted.
 
-![Same-barcode delay 3 s](https://raw.githubusercontent.com/Syracuse3DPrinting/PantryRaider/main/docs/hardware/img/waveshare/same-barcode-delay-3000ms.png)
+![Same-barcode delay 3 s](https://raw.githubusercontent.com/Syracuse3DPrintingOrg/PantryRaider/main/docs/hardware/img/waveshare/same-barcode-delay-3000ms.png)
 
 > Pantry Raider already de-duplicates: scanning the same barcode again just bumps the
 > item's quantity on the pending list rather than creating a second row. The hardware
@@ -66,7 +66,7 @@ the 5 s code in the Optional section instead if you find items getting double-co
 
 Scan this last so the configuration survives a power cycle.
 
-![Save as user default](https://raw.githubusercontent.com/Syracuse3DPrinting/PantryRaider/main/docs/hardware/img/waveshare/save-user-default.png)
+![Save as user default](https://raw.githubusercontent.com/Syracuse3DPrintingOrg/PantryRaider/main/docs/hardware/img/waveshare/save-user-default.png)
 
 ## Optional codes
 
@@ -75,20 +75,20 @@ Scan this last so the configuration survives a power cycle.
 Makes the module quicker to react when something enters its field of view. Handy if
 Sensing Mode feels sluggish; can cause more stray scans in a busy area.
 
-![Sensitivity High](https://raw.githubusercontent.com/Syracuse3DPrinting/PantryRaider/main/docs/hardware/img/waveshare/sensitivity-high.png)
+![Sensitivity High](https://raw.githubusercontent.com/Syracuse3DPrintingOrg/PantryRaider/main/docs/hardware/img/waveshare/sensitivity-high.png)
 
 ### Faster wake: image stabilization 100 ms
 
 How long the module settles the image after detecting a change before it scans. Default is
 400 ms; 100 ms is more responsive.
 
-![Image stabilization 100 ms](https://raw.githubusercontent.com/Syracuse3DPrinting/PantryRaider/main/docs/hardware/img/waveshare/image-stabilization-100ms.png)
+![Image stabilization 100 ms](https://raw.githubusercontent.com/Syracuse3DPrintingOrg/PantryRaider/main/docs/hardware/img/waveshare/image-stabilization-100ms.png)
 
 ### Longer cooldown: same-barcode delay 5 seconds
 
 Use instead of the 3 s code if single items are being scanned more than once.
 
-![Same-barcode delay 5 s](https://raw.githubusercontent.com/Syracuse3DPrinting/PantryRaider/main/docs/hardware/img/waveshare/same-barcode-delay-5000ms.png)
+![Same-barcode delay 5 s](https://raw.githubusercontent.com/Syracuse3DPrintingOrg/PantryRaider/main/docs/hardware/img/waveshare/same-barcode-delay-5000ms.png)
 
 ### Continuous Mode (alternative to Sensing)
 
@@ -96,13 +96,13 @@ Scans on a repeating timer whether or not something is in view. Simpler than Sen
 but reads more aggressively, so you get more stray scans. Single-press the button to pause
 or resume. Prefer Sensing Mode for a kiosk.
 
-![Continuous Mode](https://raw.githubusercontent.com/Syracuse3DPrinting/PantryRaider/main/docs/hardware/img/waveshare/continuous-mode.png)
+![Continuous Mode](https://raw.githubusercontent.com/Syracuse3DPrintingOrg/PantryRaider/main/docs/hardware/img/waveshare/continuous-mode.png)
 
 ### Back to button-press: Manual Mode
 
 Returns the module to the default, where it only scans while you hold the button.
 
-![Manual Mode](https://raw.githubusercontent.com/Syracuse3DPrinting/PantryRaider/main/docs/hardware/img/waveshare/manual-mode.png)
+![Manual Mode](https://raw.githubusercontent.com/Syracuse3DPrintingOrg/PantryRaider/main/docs/hardware/img/waveshare/manual-mode.png)
 
 ## Output mode (only if it stops typing)
 
@@ -112,18 +112,18 @@ it back in keyboard-wedge mode.
 
 ### USB HID device
 
-![USB HID device](https://raw.githubusercontent.com/Syracuse3DPrinting/PantryRaider/main/docs/hardware/img/waveshare/usb-hid-device.png)
+![USB HID device](https://raw.githubusercontent.com/Syracuse3DPrintingOrg/PantryRaider/main/docs/hardware/img/waveshare/usb-hid-device.png)
 
 ### HID-KBW (keyboard wedge)
 
-![HID-KBW keyboard wedge](https://raw.githubusercontent.com/Syracuse3DPrinting/PantryRaider/main/docs/hardware/img/waveshare/hid-kbw.png)
+![HID-KBW keyboard wedge](https://raw.githubusercontent.com/Syracuse3DPrintingOrg/PantryRaider/main/docs/hardware/img/waveshare/hid-kbw.png)
 
 ## Reset
 
 If the module is misconfigured, scan this to return everything to factory defaults, then
 redo the recommended codes above.
 
-![Restore factory setting](https://raw.githubusercontent.com/Syracuse3DPrinting/PantryRaider/main/docs/hardware/img/waveshare/restore-factory.png)
+![Restore factory setting](https://raw.githubusercontent.com/Syracuse3DPrintingOrg/PantryRaider/main/docs/hardware/img/waveshare/restore-factory.png)
 
 ## Using it with Pantry Raider
 
@@ -133,5 +133,5 @@ up against Open Food Facts with your defaults applied, and saved to **Pending**.
 commit from the Pending page. On a Pi Remote the scan is saved on the main server, so it
 shows up in the server's Pending list and on every device at once.
 
-See also: [Headless wireless barcode scanner via Home Assistant](https://github.com/Syracuse3DPrinting/PantryRaider/blob/main/homeassistant/barcode-scanner.md)
+See also: [Headless wireless barcode scanner via Home Assistant](https://github.com/Syracuse3DPrintingOrg/PantryRaider/blob/main/homeassistant/barcode-scanner.md)
 for the alternative `keyboard_remote` automation path.
