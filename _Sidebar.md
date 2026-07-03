@@ -3,7 +3,7 @@
 ### Overview
 - [Home](Home)
 - [Platforms & deployment modes](Platforms)
-- [Appearance & on-screen features](Personalization)
+- [Personalization & on-screen features](Personalization)
 - [Settings reference](Settings-Reference)
 - [Recipe backends](Recipe-Backends)
 
