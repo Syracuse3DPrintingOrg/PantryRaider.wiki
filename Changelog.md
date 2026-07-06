@@ -11,6 +11,7 @@ All notable changes to Pantry Raider are recorded here. The format is based on
 ## [Unreleased]
 
 ### Added
+- **Forager: spam protection on signup with Cloudflare Turnstile.** When configured, the signup page shows a Cloudflare Turnstile challenge (usually invisible) and the server verifies it before creating an account, on top of the existing honeypot, rate limit, and disposable-email checks. A Cloudflare outage never blocks a real signup.
 - **Forager: two-factor authentication.** Accounts can turn on 2FA with any authenticator app (scan a QR or enter the key), backed by ten one-time recovery codes. After that, sign-in asks for a 6-digit code, a reset or an abandoned code entry never signs anyone in, and turning it off needs a current code, a recovery code, or the account password.
 - **Forager: forgotten-password reset and email verification.** The Forager portal can now email a password-reset link from the login page and send a verification email at signup, once an email sender is configured. A reset logs out other sessions; verification is advisory, so signups never fail if email is briefly unavailable.
 - **The screensaver shows iPhone photos.** Photos taken on an iPhone are saved in Apple's HEIC format, which web browsers cannot display, so they used to be skipped in the screensaver slideshow. Drop them on a USB drive as-is and Pantry Raider now converts each one to a standard JPEG on the fly, so your iPhone pictures play in the slideshow right alongside everything else. Nothing to convert or rename first.
