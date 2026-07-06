@@ -340,6 +340,9 @@ password, TOTP secret, and API keys are never synced.
 | `auth_password` | Secret | Editable | Editable | Device-local |
 | `viewer_password` | Secret | Editable | Editable | Device-local |
 | `totp_secret` | Secret | Editable | Editable | Device-local |
+| `local_totp_secret` | Secret | Editable | Editable | Device-local |
+| `local_totp_enabled` | Toggle | Editable | Editable | Device-local |
+| `local_totp_recovery` | Secret | Editable | Editable | Device-local |
 | `api_key` | Secret | Editable | Editable | Device-local |
 | `extra_api_keys` | Secret | Editable | Editable | Device-local |
 | `secret_key` | Secret | Auto-generated | Auto-generated | Auto-generated |
@@ -352,6 +355,13 @@ to a session that can use every kitchen page (inventory, timers, scanning,
 recipes) but not Settings, backups, or updates, which stay behind the main
 password. Leaving it blank turns the feature off. Like the main password it is
 stored hashed and never synced between devices.
+
+`local_totp_secret`, `local_totp_enabled`, and `local_totp_recovery` are this
+device's own two-factor authentication for the login password (the counterpart
+to a Forager account's 2FA). The secret and the hashed recovery codes are
+device-local secrets, never shown back to the browser and redacted from the
+support bundle; `totp_secret` is the earlier single-secret form, still honoured
+so an install that turned 2FA on before this feature keeps working.
 
 ## Backups (rclone and USB drive)
 
