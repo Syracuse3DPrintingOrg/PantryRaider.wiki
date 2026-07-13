@@ -81,6 +81,7 @@ control and is only changed with the `CLOUD_BASE_URL` environment variable.
 | `barcode_enrichment` | | Editable | Editable | Inherited (read-only) |
 | `barcode_llm_fallback` | | Editable | Editable | Inherited (read-only) |
 | `barcode_autocheck_shopping` | | Editable | Editable | Inherited (read-only) |
+| `llm_expiry_enabled` | | Editable | Editable | Inherited (read-only) |
 | `enrich_provider` | | Editable | Editable | Inherited (read-only) |
 | `enrich_model` | | Editable | Editable | Inherited (read-only) |
 
@@ -93,20 +94,38 @@ A satellite talks to the server's Grocy directly, so it inherits these.
 | `grocy_base_url` | | Editable | Editable | Inherited (read-only) |
 | `grocy_api_key` | Secret | Editable | Editable | Inherited (read-only) |
 | `grocy_public_url` | | Editable | Editable | Inherited (read-only) |
+| `grocy_admin_password` | Secret | Generated on first run | Generated on first run | Not present |
 
-## Mealie (recipes, meal plan, shopping)
+When a fresh Grocy still answers to its stock sign-in, Pantry Raider sets it
+up by itself on first run: it creates its own API key and replaces the stock
+admin password with a generated one, stored in `grocy_admin_password` and
+revealed from the Inventory pane if you ever want to sign in to Grocy
+directly.
+
+## Mealie (optional connector)
+
+Recipes, the meal plan, and the shopping list are built into Pantry Raider;
+these settings only matter if you connect a Mealie you already use.
 
 | Setting | Secret | Server | Pi Hosted | Pi Remote |
 | --- | --- | --- | --- | --- |
 | `mealie_base_url` | | Editable | Editable | Inherited (read-only) |
 | `mealie_api_key` | Secret | Editable | Editable | Inherited (read-only) |
 | `mealie_public_url` | | Editable | Editable | Inherited (read-only) |
+| `mealie_admin_password` | Secret | Generated on first run | Generated on first run | Not present |
+
+If you run a Mealie and it still answers to its stock sign-in, Pantry Raider
+can connect itself to it: it creates its own API token, secures the account
+with a generated password (stored in `mealie_admin_password`, revealed from
+the Recipes pane), and adds a Groceries shopping list.
 
 ## Recipe sources and suggestion tuning
 
 | Setting | Secret | Server | Pi Hosted | Pi Remote |
 | --- | --- | --- | --- | --- |
 | `recipe_source` | | Editable | Editable | Inherited (read-only) |
+| `recipes_backend` | | Editable | Editable | Inherited (read-only) |
+| `shopping_backend` | | Editable | Editable | Inherited (read-only) |
 | `themealdb_api_key` | Secret | Editable | Editable | Inherited (read-only) |
 | `spoonacular_api_key` | Secret | Editable | Editable | Inherited (read-only) |
 | `staple_items` | | Editable | Editable | Inherited (read-only) |
@@ -116,6 +135,14 @@ A satellite talks to the server's Grocy directly, so it inherits these.
 | `expiring_soon_days` | | Editable | Editable | Inherited (read-only) |
 | `suggest_per_tier` | | Editable | Editable | Inherited (read-only) |
 | `custom_storage_categories` | | Editable | Editable | Inherited (read-only) |
+
+`recipes_backend` says where the recipe library lives: empty means automatic
+(an install with Mealie connected keeps using it until you copy the recipes
+over; everything else uses Pantry Raider's built-in store). `shopping_backend`
+says where the shopping list lives: empty means automatic (the list stays
+next to your inventory in Grocy, except while your recipes still come from
+Mealie, which keeps the Mealie list you already use). A satellite inherits
+both, so the whole fleet reads and writes the same library and list.
 
 ## Navigation and custom tabs
 
@@ -148,6 +175,7 @@ scale, and display rotation are device-local hardware/look choices.
 | `background_image_url` | | Editable | Editable | Device-local |
 | `background_opacity` | | Editable | Editable | Device-local |
 | `start_page_enabled` | | Editable | Editable | Device-local |
+| `start_page_mode` | | Editable | Editable | Device-local |
 | `start_page_keys` | | Editable | Editable | Device-local |
 | `start_page_layout` | | Editable | Editable | Device-local |
 | `ui_scale` | | Editable | Editable | Device-local |
@@ -160,6 +188,13 @@ scale, and display rotation are device-local hardware/look choices.
 
 Note: `convert_custom_rows` (the Conversions cheat-sheet rows) is intentionally
 left device-local so each kiosk keeps its own reference list.
+
+`start_page_mode` is the Home style switch (Settings, Start Page): `glance`
+(the default) builds the home screen automatically from the pages in your
+navigation, with live count pills for Review, Alerts, and Expiring; `custom`
+keeps the hand-arranged launcher built from `start_page_keys` and
+`start_page_layout`. It stays device-local so a kiosk can open on Glance while
+another device keeps its custom grid.
 
 `qr_url_mode` picks which address the "Add items from your phone" QR code
 encodes: `auto` (the default) uses the device's own network address, so a
@@ -180,6 +215,10 @@ and are device-local. They do not apply to a server install.
 | `has_streamdeck` | | Not applicable | Editable | Device-local |
 | `streamdeck_key_count` | | Not applicable | Editable | Device-local |
 | `display_touch` | | Not applicable | Editable | Device-local |
+| `display_margin_top` | | Not applicable | Editable | Device-local |
+| `display_margin_right` | | Not applicable | Editable | Device-local |
+| `display_margin_bottom` | | Not applicable | Editable | Device-local |
+| `display_margin_left` | | Not applicable | Editable | Device-local |
 | `display_idle_timeout` | | Not applicable | Editable | Device-local |
 | `wake_on_motion` | | Not applicable | Editable | Device-local |
 | `screensaver_minutes` | | Editable | Editable | Device-local |
@@ -188,8 +227,17 @@ and are device-local. They do not apply to a server install.
 | `screensaver_photo_seconds` | | Editable | Editable | Device-local |
 | `screensaver_ken_burns` | | Editable | Editable | Device-local |
 | `screensaver_mode` | | Editable | Editable | Device-local |
+| `photo_source` | | Editable | Editable | Device-local |
+| `photo_folder` | | Editable | Editable | Device-local |
+| `photo_urls` | | Editable | Editable | Device-local |
+| `immich_base_url` | | Editable | Editable | Device-local |
+| `immich_api_key` | Secret | Editable | Editable | Device-local |
+| `immich_album_id` | | Editable | Editable | Device-local |
 | `screensaver_all_clients` | | Editable | Editable | Device-local |
 | `osk_enabled` | | Editable | Editable | Device-local |
+| `kiosk_auto_home_enabled` | | Editable | Editable | Device-local |
+| `kiosk_auto_home_seconds` | | Editable | Editable | Device-local |
+| `kiosk_auto_home_exempt` | | Editable | Editable | Device-local |
 | `streamdeck_idle_timeout` | | Not applicable | Editable | Device-local |
 | `streamdeck_logo_when_display_off` | | Not applicable | Editable | Device-local |
 
@@ -199,12 +247,26 @@ shown only on the Pi modes (the `peripherals` feature flag is Pi-only).
 `device_hostname` is offered on every mode (Settings, Devices & Fleet)
 because it controls how browser links are built.
 
+`display_margin_top` / `display_margin_right` / `display_margin_bottom` /
+`display_margin_left` are the Advanced display safe-area insets (pixels the
+kiosk holds back from each edge). They stay device-local because every panel's
+visible area differs: a rotated DSI panel can draw wider than it shows, and some
+HDMI panels hide a rim behind the bezel. The kiosk already corrects the common
+overscan on its own, so these usually stay 0 and are only dialed in for a panel
+that still clips. Each is clamped to 0-200 px.
+
 `display_idle_timeout` switches the panel itself off after the idle period;
 `screensaver_minutes` is the softer on-screen layer (the page dims to a
 floating clock, a touch brings it back) for panels that should stay powered.
 `screensaver_mode` picks what that layer shows: the bouncing logo (the
-default) or a photo slideshow from an attached USB drive's photos folder,
-which falls back to the logo when no drive or no photos are present.
+default), a photo slideshow, or a retro canvas saver. `photo_source` picks
+where the slideshow's pictures come from: the built-in USB drive folder, a
+folder on the server (`photo_folder`, blank meaning the photos folder inside
+the app's data directory), an Immich album (`immich_base_url`,
+`immich_api_key`, `immich_album_id`), or a plain list of direct image links
+(`photo_urls`). Google Photos and iCloud do not offer reliable access for
+third-party apps, which is why they are not on that list. An empty or
+unreachable source falls back to the logo, so the setting is always safe.
 `screensaver_all_clients` widens where the saver runs: off (the default)
 keeps the idle behaviour on kiosk browsers only, on lets every browser
 viewing the install (a desktop or a phone included) dim to the screensaver
@@ -221,6 +283,14 @@ tapped, so names, barcodes, and searches can be typed without a physical
 keyboard. On by default; turn it off on a kiosk with a keyboard attached.
 Like the screensaver, it is offered on server installs too, because any
 browser can be put in kiosk (touch) mode.
+
+`kiosk_auto_home_enabled` is "Return to home when idle" (Settings, Screen):
+after `kiosk_auto_home_seconds` without a touch, a kiosk drifts back to its
+home page so the next person starts fresh. Pages named in
+`kiosk_auto_home_exempt` (by default `cook,current_recipe,weather,camera,timers`,
+the pages you actively watch) are left alone so the screen never jumps away
+mid-cook. Off by default, and all three stay device-local so each screen keeps
+its own idle behaviour. Like the screensaver, it is offered on every mode.
 
 `streamdeck_logo_when_display_off` puts the Pantry Raider logo across the
 Stream Deck keys while the display is asleep, so the deck reads as resting
@@ -247,7 +317,12 @@ each deck can pick its own look and keep it across syncs.
 | `streamdeck_cameras` | | Editable | Editable | Inherited (read-only) |
 | `streamdeck_ha_base_url` | | Editable | Editable | Inherited (read-only) |
 | `streamdeck_ha_token` | Secret | Editable | Editable | Inherited (read-only) |
-| `streamdeck_ha_slots` | | Editable | Editable | Inherited (read-only) |
+| `streamdeck_ha_slots` (legacy) | | Kept, no editor | Kept, no editor | Inherited (read-only) |
+
+`streamdeck_ha_slots` is legacy: the fixed HA 1 to HA 5 slot editor was retired
+in favor of custom Home Assistant keys built with the entity picker. Slots a
+device already has keep working and still sync to satellites; there is just no
+way to create new ones.
 
 ## On-screen Home Assistant events
 
@@ -346,9 +421,18 @@ password, TOTP secret, and API keys are never synced.
 | `api_key` | Secret | Editable | Editable | Device-local |
 | `extra_api_keys` | Secret | Editable | Editable | Device-local |
 | `secret_key` | Secret | Auto-generated | Auto-generated | Auto-generated |
+| `local_device_pairing_enabled` | | Editable | Editable | Not applicable |
 
 `secret_key` is auto-generated on first run on every mode and persisted so
 sessions survive a restart.
+
+`local_device_pairing_enabled` (default on) lets a new Pi Remote on the same
+network request its own API key from this server during its setup wizard: the
+device and the server both display a short code, and nothing is issued until a
+signed-in user confirms the codes match under Settings, Devices. Requests are
+only accepted from private (LAN) addresses. Turn it off to require creating
+and pasting keys by hand. Not applicable on a satellite, which hands out no
+keys of its own.
 
 `viewer_password` is an optional second password for the household: it logs in
 to a session that can use every kitchen page (inventory, timers, scanning,
@@ -381,6 +465,139 @@ on save.
 | `rclone_schedule_hours` | | Editable | Editable | Device-local |
 | `usb_backup_interval_hours` | | Editable | Editable | Device-local |
 | `usb_backup_last` | | Auto-maintained | Auto-maintained | Auto-maintained |
+
+## Printing (labels and recipes)
+
+Every device on the network can see every other device's shared printer, so a
+printer attached to one device is usable from all of them (the print stack turns
+on CUPS sharing and runs cups-browsed, which makes a peer's shared printer show
+up as a local queue). `printing_enabled` is the master switch, off by default and
+device-local: each device decides whether it prints, and a device without a
+printer keeps printing off no matter what the server does.
+
+Printers are set once on the main server: `label_printer_queue` and
+`document_printer_queue` are the server's (and a standalone Pi Hosted box's)
+own printer choices. A Pi Remote does not pick its own printer; it always
+prints through the server's queues, and if it has a printer attached (over
+Bluetooth or its network) that printer is shared up and chosen on the server
+instead. `label_width_in`, `label_height_in`, `label_dpi`, `label_shape`
+(rectangle, square, or round stock), `label_layout_presets` (named saved
+designs), and the `document_page_size` / `document_color_mode` /
+`document_duplex` document-printer options all describe a printer's label
+stock and print settings, so they are set and shown only on the server (and a
+standalone Pi Hosted box); the Printing pane hides the Label size and label
+designer sections entirely on a Pi Remote.
+
+The label design itself travels with the fleet: `label_layout_json` (the
+saved design) and `label_show_logo` are designed once on the main server and
+pulled by every satellite, so a satellite that prints (on its own attached
+printer or the fleet queue) prints the layout you set up centrally instead of
+a plain fallback. The design stores its field positions proportionally and
+re-fits itself to whatever label stock the printing device is loaded with, so
+the physical label size (`label_width_in`, `label_height_in`, `label_dpi`)
+stays with each device and is never synced.
+
+The main server also picks a fleet default with `fleet_label_printer_queue`
+and `fleet_document_printer_queue`, which is what a satellite falls back to
+for identifying its own resolved printer before it forwards a print job to
+the server.
+
+| Setting | Secret | Server | Pi Hosted | Pi Remote |
+| --- | --- | --- | --- | --- |
+| `printing_enabled` | | Device-local | Device-local | Device-local |
+| `label_printer_queue` | | Editable | Editable | Not shown (prints through the server) |
+| `document_printer_queue` | | Editable | Editable | Not shown (prints through the server) |
+| `fleet_label_printer_queue` | | Set here (fleet default) | Set here (fleet default) | Inherited from server |
+| `fleet_document_printer_queue` | | Set here (fleet default) | Set here (fleet default) | Inherited from server |
+| `label_width_in` | | Editable | Editable | Device-local (no editor; not synced) |
+| `label_height_in` | | Editable | Editable | Device-local (no editor; not synced) |
+| `label_dpi` | | Editable | Editable | Device-local (no editor; not synced) |
+| `label_shape` | | Editable | Editable | Not shown (server-only) |
+| `label_layout_json` | | Editable | Editable | Inherited (read-only) |
+| `label_layout_presets` | | Editable | Editable | Not shown (server-only) |
+| `label_show_logo` | | Editable | Editable | Inherited (read-only) |
+| `document_page_size` | | Editable | Editable | Not shown (server-only) |
+| `document_color_mode` | | Editable | Editable | Not shown (server-only) |
+| `document_duplex` | | Editable | Editable | Not shown (server-only) |
+
+The print stack itself (CUPS, Bluetooth, and printer drivers) is off by default
+and installed only when you ask for it: choose it during install, or press
+Install now under Settings, Printing on a device without a printer set up yet.
+That step writes two markers into the stack's environment file (not the settings
+above): `CUPS_SERVER`, which points the app at the local print server, and
+`PRINTING_ENABLED`, which the update process reads so an update keeps printing
+working. Both are device-local and managed for you; you do not edit them by hand.
+
+See [Printing labels and documents](https://github.com/Syracuse3DPrintingOrg/PantryRaider/blob/main/docs/printing.md) for the everyday walkthrough
+and [Label printing hardware](https://github.com/Syracuse3DPrintingOrg/PantryRaider/blob/main/docs/hardware/label-printing.md) for the in-app
+Bluetooth printer setup panel.
+
+## Bluetooth thermometers (probes)
+
+Bluetooth kitchen thermometers (Inkbird, ThermoPro including the TempSpike,
+Combustion, ThermoWorks BlueDOT, and Govee grill thermometers) show live
+probe temperatures on the Timers page and raise on-screen alerts, plus a
+matching Home Assistant event, when a probe reaches its target. Settings,
+Thermometers is the management surface in every mode (server, Pi Hosted, Pi
+Remote): the feature toggle, the reader status, adding, renaming, and
+removing thermometers, per-probe role overrides, and the Home Assistant
+source (including Discover grills, which groups a grill's several HA
+entities into one device) all live there; day-to-day temperatures, doneness
+presets, and targets stay on the Timers page.
+
+Readings can come from two sources, together or alone:
+
+- **The Bluetooth reader.** The radio belongs to the host, not the app
+  container, so a small host-side reader service reads the thermometers and
+  reports to the app. On a Pi appliance the Thermometers pane sets it up in
+  one click (Set up for me, through the host bridge); it can also be chosen
+  at provision time (`ENABLE_GADGETS=true`) or installed by hand
+  (`sudo foodassistant-gadgets-setup`). On a plain server the reader is a
+  host-side install: run `scripts/image-build/foodassistant-gadgets-setup`
+  on a host with a Bluetooth radio (see `gadgets/README.md`); the pane
+  shows those steps. A satellite (Pi Remote) with its own radio reads the
+  same way and forwards what it finds to the main server, so those probes
+  show up on both the server's Timers page and the satellite's own kiosk.
+- **Home Assistant.** If Home Assistant already sees the thermometers
+  (directly or through Bluetooth proxies), the app reads their temperature
+  entities over the Home Assistant connection it already stores, so a
+  server with no Bluetooth radio still gets probes and target alerts.
+
+`gadgets_enabled` is the master switch, off by default; adding your first
+thermometer (from Timers or Settings) turns it on. `gadget_devices` holds the
+added thermometers, their names, per-probe role overrides, and per-probe
+targets. `gadget_ha_enabled` turns the Home Assistant source on (adding an
+entity does it for you) and `gadget_ha_entities` lists the entity ids read as
+probes. `gadget_esp_enabled` turns the ESPHome source on (adding a device does
+it for you) and `gadget_esp_devices` lists the ESP devices polled over WiFi,
+each an entry with a host, a sensor id, and a name. All are device-local: a
+thermometer lives near one device's radio (or is forwarded from a satellite
+that owns the radio), and the Home Assistant entities and ESP devices are
+polled by the device that lists them.
+
+| Setting | Secret | Server | Pi Hosted | Pi Remote |
+| --- | --- | --- | --- | --- |
+| `gadgets_enabled` | | Device-local | Device-local | Device-local |
+| `gadget_devices` | | Device-local | Device-local | Device-local |
+| `gadget_ha_enabled` | | Device-local | Device-local | Device-local |
+| `gadget_ha_entities` | | Device-local | Device-local | Device-local |
+| `gadget_esp_enabled` | | Device-local | Device-local | Device-local |
+| `gadget_esp_devices` | | Device-local | Device-local | Device-local |
+
+## Beszel monitoring hub
+
+`beszel_enabled` and `beszel_url` control the optional link to a
+[Beszel](https://github.com/henrygd/beszel) hub (a separate, self-hosted
+monitoring dashboard with history and graphs) from the Resources pane, above
+the always-available built-in live snapshot; see
+[Device resources](https://github.com/Syracuse3DPrintingOrg/PantryRaider/blob/main/docs/device-resources.md). One hub serves the whole fleet, so
+both fields are set once on the main server and pulled by satellites, same as
+the fleet auto-update flag.
+
+| Setting | Secret | Server | Pi Hosted | Pi Remote |
+| --- | --- | --- | --- | --- |
+| `beszel_enabled` | | Editable | Editable | Inherited (read-only) |
+| `beszel_url` | | Editable | Editable | Inherited (read-only) |
 
 ## Remote access tunnel
 

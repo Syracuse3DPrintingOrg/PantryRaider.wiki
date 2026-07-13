@@ -19,8 +19,11 @@ good experience.
 
 **RAM guidance:** Pantry Raider + Grocy run comfortably in 2 GB. Adding **Mealie**
 (recipes/meal plan/shopping) pushes the practical floor to 4 GB, especially during meal
-planning. Local AI via **Ollama** is **not** recommended on low-RAM SBCs: use a cloud
-AI provider, or a machine with 16 GB+ if you want fully local inference.
+planning, so an install on a 2 GB board leaves Mealie off by default (you can turn it on
+later on a bigger board). Local AI via **Ollama** is **not** recommended on low-RAM SBCs:
+use a cloud AI provider, or a machine with 16 GB+ if you want fully local inference. For
+the full per-board stack recommendations and the SD-card protections a Pi install
+applies, see [Pi reliability and memory tiers](https://github.com/Syracuse3DPrintingOrg/PantryRaider/blob/main/docs/hardware/pi-reliability.md).
 
 ## Tested boards
 
@@ -59,9 +62,13 @@ phone), no dedicated hardware required.
 
 A display is optional: Pantry Raider is a web app you can reach from any browser on your
 network. For a dedicated touchscreen setup, DSI and HDMI capacitive touch panels both
-work; see the [SD-card image guide](Building-the-SD-Image) for kiosk-mode setup. A 7 inch screen
-or larger is the recommended minimum for the kiosk; a 4 inch panel is workable when a
-Stream Deck handles the navigation and the screen is used for content.
+work; see the [SD-card image guide](Building-the-SD-Image) for kiosk-mode setup.
+
+**Recommended minimum size: 7 inches** for full functionality. Smaller displays are
+supported, but not every page fits comfortably and some controls get cramped, so a
+small panel is best used as a simple info display (timers, weather, expiring items)
+or paired with a Stream Deck controller that handles the navigation while the screen
+shows content.
 
 ### Stream Deck controllers
 
@@ -88,6 +95,22 @@ and a full-strength power supply; see
 
 No dedicated camera is needed. Use your phone's browser to photograph food items and
 receipts, the native camera opens directly from the web UI.
+
+### Bluetooth kitchen thermometers
+
+A Pi appliance with a Bluetooth radio (built in on a Pi 4/5) can read meat and
+probe thermometers directly: Inkbird, ThermoPro (including the TempSpike),
+Combustion Inc, ThermoWorks BlueDOT, and Govee grill thermometers. A server
+with no Bluetooth radio can still read the same thermometers through Home
+Assistant. See [Bluetooth kitchen thermometers](https://github.com/Syracuse3DPrintingOrg/PantryRaider/blob/main/docs/thermometers.md).
+
+### Label printers
+
+The tested Bluetooth label printer is the SUPVAN T50M family (including the
+T50M Pro), set up right from Settings, Printing. Plain USB and network
+printers that support driverless (IPP Everywhere) printing, and Zebra ZPL
+label printers, also work through the standard print system. See
+[Label printing](https://github.com/Syracuse3DPrintingOrg/PantryRaider/blob/main/docs/hardware/label-printing.md).
 
 ## AI providers and hardware
 

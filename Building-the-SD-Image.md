@@ -6,7 +6,9 @@ installer asks what you want (full stack, or a thin remote) and provisions only
 that. No files to edit on your PC, nothing to clone on your PC.
 
 > New to the hardware side? See [supported-hardware.md](Supported-Hardware)
-> for boards, RAM guidance, and peripherals.
+> for boards, RAM guidance, and peripherals. For how a Pi install protects the
+> SD card from power-loss corruption and which stack to run per board, see
+> [Pi reliability and memory tiers](https://github.com/Syracuse3DPrintingOrg/PantryRaider/blob/main/docs/hardware/pi-reliability.md).
 
 ## How it works
 
@@ -26,7 +28,12 @@ Raspberry Pi's security updates. (Maintainer/build details:
 
 - A supported board: **Raspberry Pi 4 or Pi 5 (ARM64)** for a full host; a
   **Pi 3** is fine for a thin remote (see "Hardware coverage" below).
-- A 16 GB+ SD card (32 GB+ recommended).
+- A 16 GB+ SD card, 32 GB+ recommended. **Use a high-endurance card**
+  (Samsung PRO Endurance, SanDisk High Endurance, or an industrial card),
+  especially for a full host: Grocy and Mealie write to the card constantly, and
+  a high-endurance card is rated for that where an ordinary card is not. It costs
+  only a little more and is the single best-value way to keep a Pi appliance
+  healthy. See [Pi reliability](https://github.com/Syracuse3DPrintingOrg/PantryRaider/blob/main/docs/hardware/pi-reliability.md) for why.
 - Ethernet or Wi-Fi with internet.
 - **Raspberry Pi Imager** on your PC to flash the card.
 
@@ -36,7 +43,7 @@ Raspberry Pi's security updates. (Maintainer/build details:
 2. **Choose Device:** your Pi model. **Choose OS:** *Raspberry Pi OS (other) →
    Raspberry Pi OS Lite (64-bit)*. **Choose Storage:** your card.
 3. Click the gear / **Edit Settings** and set:
-   - **Hostname:** `foodassistant` (this becomes `foodassistant.local`).
+   - **Hostname:** `pr` (this becomes `pr.local`).
    - **Enable SSH** (use a password or your public key); it is required for Step 3.
    - **Wi-Fi** credentials (skip if using Ethernet).
    - **Locale / timezone.**
@@ -54,10 +61,10 @@ power on. Give it a minute to come up on the network.
 From your PC, SSH to the Pi using the user and hostname you set in Imager:
 
 ```bash
-ssh <user>@foodassistant.local
+ssh <user>@pr.local
 ```
 
-If `foodassistant.local` doesn't resolve, use the Pi's IP address (find it in
+If `pr.local` doesn't resolve, use the Pi's IP address (find it in
 your router, or it may print on an attached screen).
 
 Then run the installer:
@@ -97,15 +104,21 @@ curl -fsSL https://raw.githubusercontent.com/Syracuse3DPrintingOrg/PantryRaider/
 
 Recognized variables: `DEPLOYMENT_MODE` (`pi_hosted` | `pi_remote` | `server`),
 `REMOTE_SERVER_URL`, `ENABLE_MEALIE`, `ENABLE_OLLAMA`, `ENABLE_KIOSK`,
-`ENABLE_STREAMDECK`, `DISPLAY_ROTATION`, `HOSTNAME`. Anything left unset is
-auto-detected (kiosk/Stream Deck default to whether the hardware is attached).
+`ENABLE_STREAMDECK`, `DISPLAY_ROTATION`, `HOSTNAME`, `ENABLE_BOOT_SPLASH`.
+Anything left unset is auto-detected (kiosk/Stream Deck default to whether the
+hardware is attached).
+
+Set `ENABLE_BOOT_SPLASH=true` to show the Pantry Raider logo during boot instead
+of the console text (a kiosk device only). It is off by default while the
+on-screen handoff is tuned per display; if installing it does not suit a given
+board, the device keeps its normal quiet boot rather than risk a blank screen.
 
 ## Step 4: Complete setup in the browser
 
 The installer prints the URL when it finishes. Open it:
 
 ```
-http://foodassistant.local:9284/setup
+http://pr.local:9284/setup
 ```
 
 The web wizard takes you through: deployment mode confirmation, security
@@ -116,7 +129,7 @@ connection, AI provider, and optional integrations. When you click
 A Pi Remote install has no local app; it drives the server URL you gave the
 installer.
 
-If `foodassistant.local` doesn't resolve, use the device's IP:
+If `pr.local` doesn't resolve, use the device's IP:
 `http://<device-ip>:9284/`. (Some Android devices and older Windows lack mDNS;
 see Troubleshooting.)
 
@@ -202,7 +215,7 @@ See [supported-hardware.md](Supported-Hardware) for the full matrix.
 
 ## Troubleshooting
 
-**`foodassistant.local` won't resolve.** mDNS isn't universal. Use the device
+**`pr.local` won't resolve.** mDNS isn't universal. Use the device
 IP, or install Bonjour (Windows) / ensure `avahi-daemon` is running on the
 device (`systemctl status avahi-daemon`). Find the IP from your router.
 

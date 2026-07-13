@@ -5,11 +5,8 @@ developed so your changes land smoothly.
 
 ## Where Work Is Tracked
 
-Task and issue state for this project lives in a local tracker (beads), not in
-GitHub issues. GitHub issues are still useful for bug reports and feature
-requests from the community, but the authoritative backlog and status are kept
-in beads. If you are filing a bug or a feature idea, use the issue forms in this
-repository.
+Bug reports and feature requests are tracked in GitHub issues. If you are filing a bug or a feature idea, use the issue forms in this repository.
+
 
 ## Branching and Commits
 
@@ -24,8 +21,7 @@ bump automatically; install it once per clone:
 scripts/install-git-hooks.sh
 ```
 
-The hook auto-increments the patch number and skips rebases, merges, and
-beads-only commits. You do not need to edit the version by hand for an ordinary
+The hook auto-increments the patch number and skips rebases and merges. You do not need to edit the version by hand for an ordinary
 change.
 
 ## Local Smoke Test

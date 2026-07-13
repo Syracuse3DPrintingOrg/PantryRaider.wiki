@@ -24,7 +24,9 @@ What Pantry Raider adds on top:
 - **Barcode scanning with LLM enrichment** -- scan barcodes via camera, USB scanner, or manual entry; [Open Food Facts](https://world.openfoodfacts.org) provides product data, and an optional LLM pass cleans up messy names and fills in gaps
 - **Stream Deck kiosk** -- a dedicated kitchen control surface with large buttons for the most common actions, auto-rotation support, and configurable text size; no phone required
 - **Home Assistant integration** -- REST sensors, barcode scanner automations via keyboard_remote, and a Lovelace inventory dashboard
-- **Recipe suggestions from what you have** -- ranks your Mealie recipe library by how much of each recipe is already in stock; items expiring soon float to the top
+- **Recipe suggestions from what you have** -- ranks your recipe library by how much of each recipe is already in stock; items expiring soon float to the top, and a step-by-step Cook wizard walks you to tonight's dish
+- **Label and document printing** -- print food and spice labels with a drag-and-drop label designer, or send a recipe to a regular printer
+- **Bluetooth kitchen thermometers** -- read meat and probe thermometers locally, with live temperatures and target alerts on the Timers page
 
 **Try it:** there's a self-contained [interactive demo](https://github.com/Syracuse3DPrintingOrg/PantryRaider/blob/main/docs/demo/index.html) (no backend, runs in your browser) that walks through the inventory, scanning, recipe suggestions, cameras, the unit converter, and the Stream Deck. It is deployed to Cloudflare and redeploys on every push (see [`docs/demo/README.md`](https://github.com/Syracuse3DPrintingOrg/PantryRaider/blob/main/docs/demo/README.md)); you can also open `docs/demo/index.html` locally.
 
@@ -41,24 +43,27 @@ All AI features are optional. You can run Pantry Raider without any AI provider 
 - **Expiry defaults**: an editable rules table fills in best-by dates automatically based on product type; all values are overridable before import
 - **Recipe suggestions**: "What Can I Cook?" ranks your recipes by how much of them you already have in stock; items expiring soon float to the top
 - **Recipe import**: import from any webpage, photograph a recipe card or handwritten note, load a recipe file (generic recipe JSON, a schema.org Recipe JSON-LD file, or a Mealie export), browse TheMealDB, or have the AI write a recipe from scratch
-- **On the Line (Current Recipe)**: set any recipe (from Mealie, an import, or AI-generated) as the active one with a "Cook" button, and the app holds it server-side with servings scaling and step-by-step instructions; step durations like "simmer 20 minutes" become ready-to-start named timers shared across surfaces, surfaced in a floating timer window and on the Stream Deck's timer keys
-- **Manage Pantry**: one page for the scanner with four tabs (Stock up, Use stock, Shopping list, Audit stock) that are the shared scanner mode itself, so picking a tab switches every scanner and Stream Deck mode key at once; consuming by barcode links unrecorded barcodes to their product on the fly, and an Open on phone button shows a QR code that jumps the page to your phone's camera and keyboard
-- **Shared kitchen timers**: a Timers tab with one-tap presets and named custom timers; timers live on the server, so the page, the floating timer window, the Stream Deck keys, and every satellite screen show the same countdowns, with +1 min and Clear all buttons
-- **Kiosk screensaver**: a bouncing-logo or USB photo-slideshow screensaver with running timers floating along as countdown pills, and a switch to run it in every browser viewing the install; an attached Stream Deck shows the raccoon logo across its keys while the display sleeps
+- **On the Line (Current Recipe)**: set any recipe (from your library, an import, or AI-generated) as the active one with a "Cook" button, and the app holds it server-side with servings scaling and step-by-step instructions; step durations like "simmer 20 minutes" become ready-to-start named timers shared across surfaces, surfaced in a floating timer window and on the Stream Deck's timer keys
+- **Manage**: one page for the scanner with four mode tiles (Stock up, Use stock, Shopping list, Audit stock) that are the shared scanner mode itself, so picking a mode switches every scanner and Stream Deck mode key at once; consuming by barcode links unrecorded barcodes to their product on the fly, and an Open on phone button shows a QR code that jumps the page to your phone's camera and keyboard
+- **Shared kitchen timers**: a Timers page (under Time & Temp) with one-tap presets and named custom timers; timers live on the server, so the page, the floating timer window, the Stream Deck keys, and every satellite screen show the same countdowns, with +1 min and Clear all buttons
+- **Label and document printing**: print a food label (name, added date, best-by date, with an honest "est." or "AI" chip on estimated dates) for any item or a whole batch, decorative spice labels, or a recipe to a document printer; a drag-and-drop label designer lays out your own label with fields and a QR code on a to-scale preview, printers are added from Settings (network, IPP, USB, and Zebra ZPL), and turning printing on shares each device's printers across the LAN with a server-set fleet default
+- **Bluetooth kitchen thermometers**: read BLE meat and probe thermometers (Inkbird, ThermoPro, Combustion, ThermoWorks BlueDOT) locally with no cloud, either through a Bluetooth reader on the device or through Home Assistant; live probe temperatures and battery show on the Timers page with a per-probe target that pops an on-screen alert when reached
+- **Kiosk screensaver**: a bouncing-logo, retro (flying toasters or starfield), or photo-slideshow screensaver with running timers floating along as countdown pills; the slideshow can draw from a USB drive, a device folder, an Immich album, or a list of image links, and a switch runs it in every browser viewing the install; an attached Stream Deck shows the raccoon logo across its keys while the display sleeps
 - **On-screen keyboard**: in kiosk mode a touch keyboard slides up whenever a text field is tapped, so a wall-mounted panel needs no physical keyboard
-- **Pantry audit**: a read-only, location-scoped stock count on its own Audit tab. Lock the scanner to one storage location and scan the items there; each scan is compared against Grocy's recorded stock so missing and unexpected items stand out, and nothing is written back to Grocy
-- **Nutrition tracker**: log what you eat with calories and macros (protein, carbs, fat) on a Nutrition tab, with daily and recent-day totals; an optional AI estimate fills in macros from a food name when a provider is configured
+- **Pantry audit**: a read-only, location-scoped stock count, reached from the Manage page. Lock the scanner to one storage location and scan the items there; each scan is compared against Grocy's recorded stock so missing and unexpected items stand out, and nothing is written back to Grocy
+- **Nutrition tracker**: log what you eat with calories and macros (protein, carbs, fat) on a Nutrition page under Kitchen Guide, with daily and recent-day totals; an optional AI estimate fills in macros from a food name when a provider is configured
 - **Weather page**: a full forecast page on the kiosk display, opened by a Stream Deck weather or forecast key and reachable from the nav. Forecasts come from Open-Meteo (free, no key) with wttr.in as a fallback, using the same location and units as the Stream Deck weather widget
-- **Unit converter and kitchen guide**: a Convert tab with a measurement cheat sheet, a calculator, and your own saved conversions, plus a Kitchen Guide reference page
-- **Meal planning and shopping lists**: optional [Mealie](https://mealie.io) integration with a week view, shopping list with check-off, and inventory-aware recipe suggestions
+- **Unit converter and kitchen guide**: a Convert page with a measurement cheat sheet, a calculator, and your own saved conversions, plus a Kitchen Guide reference page, grouped together under Kitchen Guide
+- **Meal planning and shopping lists**: built in, with a week view, a shopping list with check-off kept in Grocy next to your inventory, and inventory-aware recipe suggestions; an existing [Mealie](https://mealie.io) can be connected and copied over
 - **Custom storage locations**: add buckets beyond the four built-ins (Wine Cellar, Garage Fridge, etc.) from the setup wizard
-- **Custom navigation**: reorder or hide tabs, add your own top-level entries (label, icon, and a local or external URL), and nest tabs into dropdown submenus, all from Settings > Personalization > Appearance; navigation layout is per-device so each kiosk can arrange its own menu
+- **Two-level navigation, fully customizable**: a short top menu of areas (Glance, Inventory, Manage, Review, Cook, Shopping, Kitchen Guide, Time & Temp, Home Hub) with each area's sub-pages as full-width tabs in the header; reorder or hide pages, add your own entries (label, icon, and a local or external URL), and regroup pages under different parents, all from Settings > Personalization > Appearance; navigation layout is per-device so each kiosk can arrange its own menu
+- **Glance home screen**: the app opens on an at-a-glance home that builds itself from your navigation, big buttons to your main pages plus live-count pills for items to review, on-screen alerts, and food expiring this week; prefer a hand-arranged launcher? Switch the home style to the custom Start Page grid in Settings
 - **Camera feeds**: configure network cameras (from Home Assistant, by IP with brand templates, or by hand) and view them on an on-screen Camera page; a connected Stream Deck can show a camera snapshot on a key or splash it across the whole deck
 - **Home Assistant integration**: REST sensors, notification automations, a Lovelace dashboard with inventory panels, plus Stream Deck keys that toggle HA entities, run media_player transport controls, and discover cameras (the HA URL/token are stored once on the main server and shared with satellites)
 - **Stream Deck kiosk**: kitchen control surface with large-text buttons, auto-rotation, and a drag-and-drop key editor; build your own custom keys (HA actions, timers, weather, cameras, media, macros) in a library and drop them onto the grid; a scan-mode key flips the barcode scanner between adding to inventory, consuming stock, adding to the shopping list, and running a read-only pantry audit
 - **UI scale setting**: adjustable zoom for small screens or kitchen monitors
 - **Themes**: built-in themes including Solarized, Midnight, and Forest, plus a custom theme builder to pick your own palette in Settings > Personalization > Appearance; Stream Deck key colours follow the theme with readable label contrast
-- **Small-screen kiosk**: on small screens the secondary nav tabs collapse into an overflow menu with larger touch targets and a single-column layout; on a Pi with a display attached, kiosk mode auto-enables
+- **Small-screen kiosk**: on a phone or narrow panel the top-level menu tucks into the menu button, which lists every area with larger touch targets and a single-column layout; on a Pi with a display attached, kiosk mode auto-enables
 - **Web setup wizard**: configure everything at `/setup` with live connection tests; no config file editing required
 - **Two-factor authentication**: optional TOTP (app-based 2FA) on top of password login; works offline with any authenticator app
 - **Localhost auth bypass**: kiosk installs on the local machine can skip the login screen entirely
@@ -68,9 +73,9 @@ All AI features are optional. You can run Pantry Raider without any AI provider 
 | | |
 |---|---|
 | ![Inventory](https://raw.githubusercontent.com/Syracuse3DPrintingOrg/PantryRaider/main/docs/screenshots/inventory.png) | ![Add item / barcode scan](https://raw.githubusercontent.com/Syracuse3DPrintingOrg/PantryRaider/main/docs/screenshots/add.png) |
-| **Inventory**: stock grouped by storage, drag-to-move | **Manage Pantry**: barcode scan, photo analysis, manual entry |
+| **Inventory**: stock grouped by storage, drag-to-move | **Manage**: barcode scan, photo analysis, manual entry |
 | ![Recipe suggestions](https://raw.githubusercontent.com/Syracuse3DPrintingOrg/PantryRaider/main/docs/screenshots/cook.png) | ![Meal plan](https://raw.githubusercontent.com/Syracuse3DPrintingOrg/PantryRaider/main/docs/screenshots/mealplan.png) |
-| **Cook**: recipes ranked by what's in stock | **Meal plan**: week view with Mealie integration |
+| **Cook**: recipes ranked by what's in stock | **Meal plan**: plan the week from your library |
 | ![Settings](https://raw.githubusercontent.com/Syracuse3DPrintingOrg/PantryRaider/main/docs/screenshots/setup.png) | ![Expiring items](https://raw.githubusercontent.com/Syracuse3DPrintingOrg/PantryRaider/main/docs/screenshots/expiring.png) |
 | **Settings**: AI provider, integrations, and auth | **Expiring**: urgency-sorted view with HA sensor data |
 
@@ -110,7 +115,7 @@ Prefer to do it by hand? Grab [`docker-compose.prod.yml`](https://github.com/Syr
 | Profile | Starts | Notes |
 |---|---|---|
 | `with-grocy` | Grocy at `:9383` | Inventory backend (started by default in the install script) |
-| `with-mealie` | Mealie at `:9285` | Recipes, meal plan, shopping list |
+| `with-mealie` | Mealie at `:9285` | Optional, for people who already use Mealie; recipes, meal plan, and shopping are built in |
 | `with-ollama` | Ollama at `:11434` | Fully local AI - then `docker exec foodassistant-ollama ollama pull llava:7b` |
 
 ```bash
@@ -262,8 +267,10 @@ To install exactly the locked set in a venv: `uv pip sync service/requirements.l
 
 ## Documentation
 
+- [docs/maturity.md](https://github.com/Syracuse3DPrintingOrg/PantryRaider/blob/main/docs/maturity.md) - a feature maturity matrix: which capabilities are Stable, Beta, or Experimental, and why.
 - [docs/hardware.md](Hardware) - supported boards, displays and touch panels, Stream Deck models, accelerometer, and barcode scanners.
 - [docs/platforms.md](Platforms) - deployment modes (server, Pi Hosted, Pi Remote), hosting, pinned versions and ports, AI providers, and Home Assistant.
+- [docs/what-needs-internet.md](https://github.com/Syracuse3DPrintingOrg/PantryRaider/blob/main/docs/what-needs-internet.md) - a cloud-dependency matrix: what runs fully offline and what reaches out to the internet, and why.
 - [docs/settings-matrix.md](Settings-Reference) - which settings are editable, inherited from the server, or device-local in each deployment mode.
 - [docs/hardware/supported-hardware.md](Supported-Hardware) - minimum specs and the board test matrix.
 - [docs/hardware/sd-image.md](Building-the-SD-Image) - flashing the ready-made SD-card image.

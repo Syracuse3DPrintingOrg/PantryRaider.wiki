@@ -11,23 +11,23 @@ Interactive docs (Swagger UI) are available at `/docs` when the app is running.
 | `GET /setup` | Web setup wizard |
 | `GET /ui/` | Inventory dashboard |
 | `GET /ui/expiring` | Expiring items view |
-| `GET /ui/add` | Manage Pantry (add, consume, shopping list, audit; barcode, photo, manual) |
-| `GET /ui/pending` | Pending scans inbox |
+| `GET /ui/add` | Manage (add, consume, shopping list, audit; barcode, photo, manual) |
+| `GET /ui/pending` | Review: scanned and photographed items waiting for confirmation |
 | `GET /ui/audit` | Pantry audit (read-only, location-scoped stock count) |
 | `GET /ui/journal` | Stock journal (recent Grocy transactions) |
 | `GET /ui/defaults` | Expiry defaults editor |
-| `GET /ui/cook` | Recipe suggestions ranked by inventory (requires Mealie) |
-| `GET /ui/recipes` | Browse and import recipes (requires Mealie) |
-| `GET /ui/current-recipe` | On the Line: active recipe view with timers (requires Mealie) |
-| `GET /ui/mealplan` | Week meal plan (requires Mealie) |
-| `GET /ui/shopping` | Shopping list (Mealie when configured, else Grocy's built-in list) |
+| `GET /ui/cook` | Recipe suggestions ranked by inventory |
+| `GET /ui/recipes` | Browse and import recipes |
+| `GET /ui/current-recipe` | On the Line: active recipe view with timers |
+| `GET /ui/mealplan` | Week meal plan |
+| `GET /ui/shopping` | Shopping list (kept in Grocy; Mealie where one is still in use) |
 | `GET /ui/nutrition` | Nutrition / food-intake tracker |
 | `GET /ui/camera` | Live camera feeds (shown when a camera is configured) |
 | `GET /ui/weather` | Full forecast page for the kiosk |
 | `GET /ui/convert` | Unit converter and measurement cheat sheet |
 | `GET /ui/kitchen-guide` | Kitchen reference guide |
-| `GET /ui/timers` | Shared kitchen timers (presets, custom timers, +1 min, Clear all) |
-| `GET /ui/start` | Start Page, the optional on-screen Stream Deck launcher |
+| `GET /ui/timers` | Time & Temp: shared kitchen timers and thermometer readings (`?view=timers` or `?view=thermometers` for one or the other) |
+| `GET /ui/start` | The home screen: the Glance grid by default, or the custom Start Page launcher |
 | `GET /ui/about` | About and credits |
 
 ## API Endpoints
@@ -74,8 +74,8 @@ can be extended, and can be cancelled everywhere.
 
 A single physical scanner can mean different things depending on what the user is
 doing. The mode is shared by every worker process and survives an app restart, so
-the scanner comes back in the mode it was left in. The Manage Pantry page's four
-tabs (Stock up, Use stock, Shopping list, Audit stock) are this same mode.
+the scanner comes back in the mode it was left in. The Manage page's four mode
+tiles (Stock up, Use stock, Shopping list, Audit stock) are this same mode.
 
 | Endpoint | Description |
 |---|---|
@@ -130,13 +130,13 @@ the device screen; the kiosk polls for them.
 | `POST /events/test` | Send a test notification |
 | `GET /events/poll` | Long-poll for queued on-screen events (used by the kiosk) |
 
-## Recipe Import (requires Mealie)
+## Recipe Import
 
 | Endpoint | Description |
 |---|---|
-| `POST /mealie/recipes/import-url` | Import a recipe from a webpage (Mealie scraper, then LLM fallback) |
+| `POST /mealie/recipes/import-url` | Import a recipe from a webpage (structured-data scraper, then LLM fallback) |
 | `POST /mealie/recipes/import-file` | Import from a generic JSON / schema.org JSON-LD / Mealie export file |
-| `POST /mealie/recipes/import-external` | Save an external-source recipe into Mealie |
+| `POST /mealie/recipes/import-external` | Save an external-source recipe into the library |
 | `POST /mealie/recipes/extract-photo` | Vision-LLM extraction from a photographed recipe |
 | `POST /mealie/recipes/generate` | Ask the LLM to write a full recipe for a dish name |
 

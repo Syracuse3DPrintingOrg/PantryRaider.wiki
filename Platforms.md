@@ -14,13 +14,16 @@ flashed device) and stored in the app's `settings.json`. The three modes are
 defined in `service/app/config.py`:
 
 - **server.** Pantry Raider runs on a general server (NAS, mini PC, VM, and so
-  on). It connects to a separately running Grocy, and optionally Mealie. This is
-  the only non-Pi mode.
-- **pi_hosted.** Everything runs on one Raspberry Pi: Pantry Raider plus Grocy,
-  and Mealie by default, with or without an attached display. The kiosk
-  auto-enables when a display is present, and a display can be added later. The
-  first-boot provisioner also installs a host bridge and a port 80 to 9284
-  redirect so the device is reachable at `http://<hostname>.local/`.
+  on). It connects to a separately running Grocy. This is the only non-Pi
+  mode.
+- **pi_hosted.** Everything runs on one Raspberry Pi: Pantry Raider plus
+  Grocy. The installer offers this as two clear choices: **Pi Host Kiosk**
+  (the full stack plus this device's own touchscreen/kiosk, and a Stream Deck
+  if one is attached) and **Pi Host Standalone** (the full stack, headless: no
+  kiosk or Stream Deck, which you can still add later from the web UI). Both are
+  the same `pi_hosted` stack; the difference is only whether this Pi also drives
+  a screen. The first-boot provisioner installs a host bridge and a port 80 to
+  9284 redirect so the device is reachable at `http://<hostname>.local/`.
 - **pi_remote.** A thin satellite. The device drives a kiosk and/or Stream Deck
   pointed at an existing Pantry Raider server on the LAN. There is no local
   Docker, Grocy, or Mealie; the satellite runs the Pantry Raider UI on port 80
