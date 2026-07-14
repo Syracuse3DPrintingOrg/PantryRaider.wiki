@@ -6,6 +6,15 @@ A self-hosted food tracker that helps you manage what's in your fridge, reduce w
 
 Licensed under [PolyForm Noncommercial 1.0](https://github.com/Syracuse3DPrintingOrg/PantryRaider/blob/main/LICENSE) - free for personal, educational, and non-commercial use.
 
+> **Arrived here from HACS?** This repository also ships the Pantry Raider
+> **Home Assistant integration**. The integration is a companion, not the app:
+> it needs a running Pantry Raider install to talk to. Start with the
+> [installation guide](https://docs.pantryraider.app/first-run/) (a Raspberry
+> Pi appliance or any Docker host), then add the integration and pair it from
+> your kitchen screen; the
+> [integration guide](https://docs.pantryraider.app/home-assistant-integration/)
+> covers the rest.
+
 ---
 
 ![Inventory dashboard showing four storage panels with drag-and-drop](https://raw.githubusercontent.com/Syracuse3DPrintingOrg/PantryRaider/main/docs/screenshots/inventory.png)
