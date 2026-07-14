@@ -85,6 +85,19 @@ control and is only changed with the `CLOUD_BASE_URL` environment variable.
 | `enrich_provider` | | Editable | Editable | Inherited (read-only) |
 | `enrich_model` | | Editable | Editable | Inherited (read-only) |
 
+## Community shelf life
+
+Both switches live on the Inventory & Storage pane of a main install. They
+are not offered on a Pi Remote at all: pending scans, expiry suggestions, and
+commits all happen on the main server, so the server's setting is the one
+that matters. What they do (and exactly what is and is not shared) is on
+[Community shelf life and privacy](https://github.com/Syracuse3DPrintingOrg/PantryRaider/blob/main/docs/community-shelf-life.md).
+
+| Setting | Secret | Server | Pi Hosted | Pi Remote |
+| --- | --- | --- | --- | --- |
+| `use_community_expiry` | | Editable | Editable | Not present |
+| `share_expiry_learning` | | Editable (opt-in, off by default) | Editable (opt-in, off by default) | Not present |
+
 ## Grocy (inventory backend)
 
 A satellite talks to the server's Grocy directly, so it inherits these.
@@ -588,6 +601,24 @@ polled by the device that lists them.
 | `gadget_ha_entities` | | Device-local | Device-local | Device-local |
 | `gadget_esp_enabled` | | Device-local | Device-local | Device-local |
 | `gadget_esp_devices` | | Device-local | Device-local | Device-local |
+
+Hygrometers (fridge, freezer, pantry, and room temperature + humidity
+sensors: Govee H5075-class, Xiaomi LYWSD03MMC on the community ATC firmware,
+SwitchBot Meter, Inkbird IBS-TH) are a separate device class read by the same
+Bluetooth reader, with their own section in Settings, Thermometers and their
+own block on the Time & Temp page. `hygrometers_enabled` is the class's own
+switch, off by default; adding your first hygrometer turns it on.
+`hygrometer_devices` holds the added sensors with their names, location
+labels, and stored min/max alert ranges. `gadget_ha_hygrometers` lists Home
+Assistant temperature + humidity entity pairs read as hygrometers (under the
+same `gadget_ha_enabled` toggle). All device-local, like the thermometer
+fields.
+
+| Setting | Secret | Server | Pi Hosted | Pi Remote |
+| --- | --- | --- | --- | --- |
+| `hygrometers_enabled` | | Device-local | Device-local | Device-local |
+| `hygrometer_devices` | | Device-local | Device-local | Device-local |
+| `gadget_ha_hygrometers` | | Device-local | Device-local | Device-local |
 
 ## Beszel monitoring hub
 
