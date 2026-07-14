@@ -28,6 +28,7 @@ All notable changes to Pantry Raider are recorded here. The format is based on
 
 ### Fixed
 
+- **Phone barcode scanning focuses properly.** The camera scanner now asks the phone for a sharp high-resolution feed with continuous autofocus, uses the phone's built-in barcode detector where available, and nudges in a touch of zoom on cameras that cannot focus up close, so a barcode a few inches away actually snaps into focus instead of hunting. The snap-a-photo fallback also decodes more reliably.
 - **Settings no longer gets its right edge cut off on kiosk panels.** The Settings, sign-in, and PIN pages now respect the same panel safe margins as the rest of the app, so screens that show slightly less than they lay out (like some portrait touchscreens) no longer clip text and cards at the edge.
 - **A single failed print no longer freezes a printer.** Printers set up on a device now retry a failed job and move on, instead of the whole queue pausing itself the first time a shared network printer is briefly unreachable (which could quietly stop all printing until the queue was re-enabled by hand).
 - **A printer shared by one device can be reached from your server.** Devices that have a printer now let it be reached across the local network, so a main server that has no printer of its own can print to it once pointed at that device. Access stays on your local network only.
