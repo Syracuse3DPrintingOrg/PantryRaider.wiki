@@ -1,5 +1,11 @@
 # Pantry Raider
 
+> [!WARNING]
+> **Pre-release software.** Pantry Raider is under heavy active development and
+> has not reached 1.0. Expect rough edges, fast-moving releases, and occasional
+> breaking changes; back up your data before updating. Bug reports are very
+> welcome in the issues tab.
+
 [![CI](https://github.com/Syracuse3DPrintingOrg/PantryRaider/actions/workflows/ci.yml/badge.svg)](https://github.com/Syracuse3DPrintingOrg/PantryRaider/actions/workflows/ci.yml)
 
 A self-hosted food tracker that helps you manage what's in your fridge, reduce waste, and plan meals. Built to run entirely on your own hardware with no cloud dependency required.
