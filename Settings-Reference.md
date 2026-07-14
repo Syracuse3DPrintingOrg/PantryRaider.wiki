@@ -609,9 +609,17 @@ Bluetooth reader, with their own section in Settings, Thermometers and their
 own block on the Time & Temp page. `hygrometers_enabled` is the class's own
 switch, off by default; adding your first hygrometer turns it on.
 `hygrometer_devices` holds the added sensors with their names, location
-labels, and stored min/max alert ranges. `gadget_ha_hygrometers` lists Home
-Assistant temperature + humidity entity pairs read as hygrometers (under the
-same `gadget_ha_enabled` toggle). All device-local, like the thermometer
+labels, min/max alarm ranges, and alarm timing (the out-of-range grace
+period and the optional stopped-reporting window; a reading outside its
+range for longer than the grace raises an on-screen alarm that clears on
+recovery). `gadget_ha_hygrometers` lists Home Assistant temperature +
+humidity entity pairs read as hygrometers (under the same
+`gadget_ha_enabled` toggle). Door contact sensors (Shelly BLU Door/Window
+and other unencrypted BTHome v2 broadcasters, the SwitchBot Contact Sensor,
+unencrypted Xiaomi door sensors) are their own class with the same shape:
+`contacts_enabled` is the switch (adding the first sensor turns it on) and
+`contact_devices` holds each sensor's name, location, and how long its door
+may stay open before the alarm. All device-local, like the thermometer
 fields.
 
 | Setting | Secret | Server | Pi Hosted | Pi Remote |
@@ -619,6 +627,43 @@ fields.
 | `hygrometers_enabled` | | Device-local | Device-local | Device-local |
 | `hygrometer_devices` | | Device-local | Device-local | Device-local |
 | `gadget_ha_hygrometers` | | Device-local | Device-local | Device-local |
+| `contacts_enabled` | | Device-local | Device-local | Device-local |
+| `contact_devices` | | Device-local | Device-local | Device-local |
+
+Shelf buttons (stick-anywhere BLE push buttons: BTHome v2 devices like the
+Shelly BLU Button1, unencrypted Xiaomi MiBeacon switches) are read by the
+same Bluetooth reader, with their own Shelf buttons section in Settings,
+Thermometers. `buttons_enabled` is the class's own switch, off by default;
+adding your first button turns it on. `button_devices` holds the added
+buttons with their names and the per-press-type mappings (single, double,
+and long press each mapped to a shopping-list product or an action token).
+Both device-local, like the thermometer fields.
+
+| Setting | Secret | Server | Pi Hosted | Pi Remote |
+| --- | --- | --- | --- | --- |
+| `buttons_enabled` | | Device-local | Device-local | Device-local |
+| `button_devices` | | Device-local | Device-local | Device-local |
+
+## Bandit Cubs
+
+What a Bandit Cub (a small companion display) shows is decided on the
+server it polls, never on the device. `cub_default_view` is the idle view;
+the takeover switches let running timers, an armed thermometer probe, or a
+live fridge/door alarm seize the display (`cub_alerts_take_over`, on by
+default, since spoiling groceries outrank everything); `cub_rotation` and
+the two second-counts shape the idle rotation and the poll interval. These
+live on a main install; a satellite's Cubs pair with the main server, so
+the section does not render on Pi Remote.
+
+| Setting | Secret | Server | Pi Hosted | Pi Remote |
+| --- | --- | --- | --- | --- |
+| `cub_default_view` | | Editable | Editable | Not shown |
+| `cub_timers_take_over` | | Editable | Editable | Not shown |
+| `cub_probes_take_over` | | Editable | Editable | Not shown |
+| `cub_alerts_take_over` | | Editable | Editable | Not shown |
+| `cub_rotation` | | Editable | Editable | Not shown |
+| `cub_rotate_seconds` | | Editable | Editable | Not shown |
+| `cub_poll_seconds` | | Editable | Editable | Not shown |
 
 ## Beszel monitoring hub
 
