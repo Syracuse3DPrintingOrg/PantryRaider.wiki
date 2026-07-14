@@ -221,6 +221,7 @@ and are device-local. They do not apply to a server install.
 | `display_margin_left` | | Not applicable | Editable | Device-local |
 | `display_idle_timeout` | | Not applicable | Editable | Device-local |
 | `wake_on_motion` | | Not applicable | Editable | Device-local |
+| `wake_on_presence` | | Not applicable | Editable | Device-local |
 | `screensaver_minutes` | | Editable | Editable | Device-local |
 | `screensaver_speed` | | Editable | Editable | Device-local |
 | `screensaver_pill_scale` | | Editable | Editable | Device-local |
@@ -272,6 +273,10 @@ keeps the idle behaviour on kiosk browsers only, on lets every browser
 viewing the install (a desktop or a phone included) dim to the screensaver
 after the same idle minutes. Because of that wider reach, the screensaver
 settings are also offered on a server install, not just the Pi modes.
+`wake_on_presence` wakes the panel when the optional mmWave presence sensor
+sees someone walk up (see the presence sensor hardware guide); auto turns it
+on once the sensor has triggered at least once.
+
 `wake_on_motion` wakes a sleeping panel when the device is moved or bumped,
 read from the LSM6DSOX accelerometer on kits that include one; `auto` (the
 default) enables it exactly when the sensor is present. A screen touch or a
