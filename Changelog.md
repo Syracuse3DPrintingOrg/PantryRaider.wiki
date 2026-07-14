@@ -28,6 +28,7 @@ All notable changes to Pantry Raider are recorded here. The format is based on
 
 ### Fixed
 
+- **Settings no longer gets its right edge cut off on kiosk panels.** The Settings, sign-in, and PIN pages now respect the same panel safe margins as the rest of the app, so screens that show slightly less than they lay out (like some portrait touchscreens) no longer clip text and cards at the edge.
 - **A single failed print no longer freezes a printer.** Printers set up on a device now retry a failed job and move on, instead of the whole queue pausing itself the first time a shared network printer is briefly unreachable (which could quietly stop all printing until the queue was re-enabled by hand).
 - **A printer shared by one device can be reached from your server.** Devices that have a printer now let it be reached across the local network, so a main server that has no printer of its own can print to it once pointed at that device. Access stays on your local network only.
 - **Satellite kiosks print your label design, not a plain fallback.** A label design made on your main server now travels to the satellite displays, so a satellite that has the printer prints the same layout (name, dates, QR code, and the rest) you set up centrally instead of a basic name-and-dates label. The physical label size stays set per device, and the design re-fits to whatever stock each printer is loaded with.
