@@ -32,6 +32,7 @@ All notable changes to Pantry Raider are recorded here. The format is based on
 
 ### Fixed
 
+- **The first-run setup wizard works again.** On fresh installs the Next button on the very first page could do nothing (two settings scripts collided over a shared name, which broke the wizard's own script before it loaded). Fixed, with a guard test so no two scripts on the same page can silently collide again. Thanks to kjordy02 for the detailed report.
 - **Phone barcode scanning focuses properly.** The camera scanner now asks the phone for a sharp high-resolution feed with continuous autofocus, uses the phone's built-in barcode detector where available, and nudges in a touch of zoom on cameras that cannot focus up close, so a barcode a few inches away actually snaps into focus instead of hunting. The snap-a-photo fallback also decodes more reliably.
 - **Settings no longer gets its right edge cut off on kiosk panels.** The Settings, sign-in, and PIN pages now respect the same panel safe margins as the rest of the app, so screens that show slightly less than they lay out (like some portrait touchscreens) no longer clip text and cards at the edge.
 - **A single failed print no longer freezes a printer.** Printers set up on a device now retry a failed job and move on, instead of the whole queue pausing itself the first time a shared network printer is briefly unreachable (which could quietly stop all printing until the queue was re-enabled by hand).
