@@ -7,6 +7,11 @@ good experience.
 > Looking to flash a ready-to-go image instead of installing manually? See the
 > [SD-card image guide](Building-the-SD-Image).
 
+> Planning which accessories to buy for a Pi build? The
+> [Pin map and accessory compatibility](https://github.com/Syracuse3DPrintingOrg/PantryRaider/blob/main/docs/hardware/pinout-and-compatibility.md) page covers
+> power, PoE HATs, plug-in sensors, and sound, and says which combinations work
+> together.
+
 ## Minimum requirements
 
 | Resource | Minimum | Recommended |

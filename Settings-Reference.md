@@ -644,6 +644,23 @@ Both device-local, like the thermometer fields.
 | `buttons_enabled` | | Device-local | Device-local | Device-local |
 | `button_devices` | | Device-local | Device-local | Device-local |
 
+Plug-in accessories (STEMMA QT / Qwiic boards that connect straight to a Pi
+appliance, starting with the NeoKey 1x4 scan-mode selector) have their own
+Accessories section in Settings, Thermometers & Sensors. `stemma_enabled` is
+the class's own switch, off by default; adding your first accessory turns it
+on. `stemma_devices` holds the added boards, each keyed by its bus and
+address (`i2c:1:0x30`), with a name and per-kind options (a NeoKey carries
+its four key-to-mode mappings and its LED brightness). Both are device-local
+and, unlike the Bluetooth classes, are never pulled from or mirrored to a
+main server: a board is plugged into one device, so it belongs to that
+device. A server has nothing to plug a board into, so the section renders but
+reports no connection.
+
+| Setting | Secret | Server | Pi Hosted | Pi Remote |
+| --- | --- | --- | --- | --- |
+| `stemma_enabled` | | Device-local (no bus) | Device-local | Device-local |
+| `stemma_devices` | | Device-local (no bus) | Device-local | Device-local |
+
 A satellite usually stands in the kitchen with the Bluetooth radio while the
 main server sits in a closet with none, so by default a satellite hands every
 reading it hears to its server: the server then owns the sensor list, the
