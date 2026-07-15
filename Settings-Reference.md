@@ -644,6 +644,21 @@ Both device-local, like the thermometer fields.
 | `buttons_enabled` | | Device-local | Device-local | Device-local |
 | `button_devices` | | Device-local | Device-local | Device-local |
 
+A satellite usually stands in the kitchen with the Bluetooth radio while the
+main server sits in a closet with none, so by default a satellite hands every
+reading it hears to its server: the server then owns the sensor list, the
+alarms, and the button actions for the whole house, and the satellite's own
+screen shows the server's alarms too. `relay_gadgets_upstream` (on by default)
+is the satellite's opt-out; it only renders on a Pi Remote, since nothing else
+has a main server to relay to. `upstream_gadget_config` is the copy of the
+server's sensor lists that the satellite mirrors on each sync, written by the
+sync process rather than edited.
+
+| Setting | Secret | Server | Pi Hosted | Pi Remote |
+| --- | --- | --- | --- | --- |
+| `relay_gadgets_upstream` | | Not shown | Not shown | Editable (satellite-only) |
+| `upstream_gadget_config` | | Not applicable | Not applicable | Written automatically (satellite-only) |
+
 ## Bandit Cubs
 
 What a Bandit Cub (a small companion display) shows is decided on the
@@ -664,15 +679,25 @@ the section does not render on Pi Remote.
 | `cub_rotation` | | Editable | Editable | Not shown |
 | `cub_rotate_seconds` | | Editable | Editable | Not shown |
 | `cub_poll_seconds` | | Editable | Editable | Not shown |
-| `cub_ble_advertise` | | Saved (no UI yet) | Saved (no UI yet) | Not shown |
+| `cub_ble_advertise` | | Editable | Editable | Not shown |
+| `cub_ble_relay` | | Editable | Editable | Not shown |
+
+`cub_ble_relay` (off by default) is the beacon's mirror image: instead of a
+device broadcasting to Cubs, the Cubs listen for the kitchen sensors and
+forward what they hear to this server, which decodes it. That is what gives a
+server with no Bluetooth radio the fridge and freezer sensors, door sensors,
+and shelf buttons standing near a Cub. It needs no radio on the server (the
+point of it), but it does need a Cub flashed with the relay build option on,
+and the server hands each Cub the list of sensors it can read, so the flag is
+the only thing to set. No settings-pane row yet.
 
 `cub_ble_advertise` (off by default) turns on the Bluetooth status beacon: a
 device running the thermometer reader broadcasts the Cub summary's numbers
 (counts, soonest timer, one probe temperature; never names) for battery
-displays in radio range. It only takes effect where a Bluetooth radio and the
-reader exist, in practice a Pi appliance; a Docker server saves the setting
-but has nothing to broadcast with. The settings-pane toggle lands with the
-Devices pane rework.
+displays in radio range. It takes a Bluetooth radio and the reader to
+broadcast, in practice a Pi appliance, but the flag is editable on a Docker
+server too: a server's Bandits pull it down with the rest of the gadget
+config, so a radio-less server is what turns its kitchen Bandit's beacon on.
 
 ## Beszel monitoring hub
 
@@ -713,10 +738,15 @@ stays on the device, so nothing secret is kept app-side.
 `update_channel` are fleet-wide: both are pulled by satellites so a main server
 and its remotes update (or hold) together, from the same source. The channel is
 `main` (every change) or `stable` (releases only); `main` is the default for
-now, with `stable` the recommended choice from release 0.8.0 on.
+now, with `stable` the recommended choice from release 0.8.0 on. `check_for_updates`
+(FoodAssistant-31v4) is device-local, unlike `auto_update`: it controls only
+whether THIS device's passive update-notice poller ever contacts GitHub on its
+own. On by default; turning it off never disables the manual "Check for
+updates" button, which is always a user-initiated, one-off check.
 
 | Setting | Secret | Server | Pi Hosted | Pi Remote |
 | --- | --- | --- | --- | --- |
 | `debug_logging` | | Editable | Editable | Device-local |
 | `auto_update` | | Editable | Editable | Inherited (read-only) |
 | `update_channel` | | Editable | Editable | Inherited (read-only) |
+| `check_for_updates` | | Editable | Editable | Device-local |

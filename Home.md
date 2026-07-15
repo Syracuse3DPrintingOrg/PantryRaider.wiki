@@ -324,7 +324,8 @@ for the disclosure process; do not open a public issue for security problems.
 
 ## Changelog
 
-Release notes are in [CHANGELOG.md](Changelog).
+Release notes are in [CHANGELOG.md](Changelog). For where the project is
+headed, see the [roadmap](https://github.com/Syracuse3DPrintingOrg/PantryRaider/blob/main/ROADMAP.md).
 
 ## License
 
