@@ -103,7 +103,7 @@ public URL. One important caveat: headless clients must use the LAN URL, not the
 public proxy URL. A request without a browser session (for example a Home
 Assistant REST sensor) hitting the public URL gets an HTML redirect rather than
 the JSON it expects. So Home Assistant REST sensors point at the LAN address such
-as `http://192.168.1.170:9284`, while human-facing Lovelace buttons can use the
+as `http://192.168.1.50:9284`, while human-facing Lovelace buttons can use the
 public URL.
 
 ### HTTPS

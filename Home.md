@@ -6,6 +6,9 @@
 > breaking changes; back up your data before updating. Bug reports are very
 > welcome in the issues tab.
 
+Your data stays on your hardware; the few optional features that reach the
+internet are spelled out in the [privacy policy](https://docs.pantryraider.app/privacy/).
+
 [![CI](https://github.com/Syracuse3DPrintingOrg/PantryRaider/actions/workflows/ci.yml/badge.svg)](https://github.com/Syracuse3DPrintingOrg/PantryRaider/actions/workflows/ci.yml)
 
 A self-hosted food tracker that helps you manage what's in your fridge, reduce waste, and plan meals. Built to run entirely on your own hardware with no cloud dependency required.
