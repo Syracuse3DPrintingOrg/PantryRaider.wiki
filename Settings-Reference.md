@@ -664,6 +664,15 @@ the section does not render on Pi Remote.
 | `cub_rotation` | | Editable | Editable | Not shown |
 | `cub_rotate_seconds` | | Editable | Editable | Not shown |
 | `cub_poll_seconds` | | Editable | Editable | Not shown |
+| `cub_ble_advertise` | | Saved (no UI yet) | Saved (no UI yet) | Not shown |
+
+`cub_ble_advertise` (off by default) turns on the Bluetooth status beacon: a
+device running the thermometer reader broadcasts the Cub summary's numbers
+(counts, soonest timer, one probe temperature; never names) for battery
+displays in radio range. It only takes effect where a Bluetooth radio and the
+reader exist, in practice a Pi appliance; a Docker server saves the setting
+but has nothing to broadcast with. The settings-pane toggle lands with the
+Devices pane rework.
 
 ## Beszel monitoring hub
 
