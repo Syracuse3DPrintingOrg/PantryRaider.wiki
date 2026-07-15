@@ -43,6 +43,7 @@ All notable changes to Pantry Raider are recorded here. The format is based on
 
 ### Fixed
 
+- **The Cub flasher page actually flashes.** On its first outing the Install button reported an undefined firmware and the board cards claimed nothing was published: the page was asking for its firmware at the wrong address (a relative link resolved under /ui). All three firmware references are now absolute, with a test that fails if a relative one ever returns.
 - **The first-run setup wizard works again.** On fresh installs the Next button on the very first page could do nothing (two settings scripts collided over a shared name, which broke the wizard's own script before it loaded). Fixed, with a guard test so no two scripts on the same page can silently collide again. Thanks to kjordy02 for the detailed report.
 - **Phone barcode scanning focuses properly.** The camera scanner now asks the phone for a sharp high-resolution feed with continuous autofocus, uses the phone's built-in barcode detector where available, and nudges in a touch of zoom on cameras that cannot focus up close, so a barcode a few inches away actually snaps into focus instead of hunting. The snap-a-photo fallback also decodes more reliably.
 - **Settings no longer gets its right edge cut off on kiosk panels.** The Settings, sign-in, and PIN pages now respect the same panel safe margins as the rest of the app, so screens that show slightly less than they lay out (like some portrait touchscreens) no longer clip text and cards at the edge.
