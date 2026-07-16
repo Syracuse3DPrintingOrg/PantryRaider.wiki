@@ -245,6 +245,7 @@ and are device-local. They do not apply to a server install.
 | `display_idle_timeout` | | Not applicable | Editable | Device-local |
 | `wake_on_motion` | | Not applicable | Editable | Device-local |
 | `wake_on_presence` | | Not applicable | Editable | Device-local |
+| `presence_indicator_enabled` | | Not applicable | Editable | Device-local |
 | `screensaver_minutes` | | Editable | Editable | Device-local |
 | `screensaver_speed` | | Editable | Editable | Device-local |
 | `screensaver_pill_scale` | | Editable | Editable | Device-local |
@@ -299,6 +300,12 @@ settings are also offered on a server install, not just the Pi modes.
 `wake_on_presence` wakes the panel when the optional mmWave presence sensor
 sees someone walk up (see the presence sensor hardware guide); auto turns it
 on once the sensor has triggered at least once.
+
+`presence_indicator_enabled` shows a small icon in the top corner of the
+kiosk display when a presence sensor is fitted: faint while the room is
+empty, lit while the sensor sees someone, so the sensor can be checked just
+by walking up to the screen. On by default, and safe everywhere: a display
+without a readable presence sensor never shows the icon at all.
 
 `wake_on_motion` wakes a sleeping panel when the device is moved or bumped,
 read from the LSM6DSOX accelerometer on kits that include one; `auto` (the
