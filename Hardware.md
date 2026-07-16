@@ -163,7 +163,7 @@ If an Adafruit LSM6DSOX accelerometer is wired to the Pi's default I2C-1 bus (it
 answers at address 0x6A or 0x6B), the first-boot provisioner detects it and
 installs an auto-rotation helper. The kiosk service can then call the helper to
 orient the display to match how the panel is physically mounted. The same sensor
-drives the "Wake on motion" display option (Settings, Personalization, Screen &
+drives the "Wake on motion" display option (Settings, Display &
 Sleep), which wakes a sleeping screen when the device is moved or bumped. This
 is purely optional; nothing breaks when the sensor is absent.
 

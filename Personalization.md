@@ -1,16 +1,15 @@
 # Personalization and On-screen Features
 
-The Settings page has two menus behind a toggle at the top. Personalization
-(the default) holds the things you change often: Appearance, Screen & Sleep,
-the Start Page & Stream Deck editors, and Recipe Preferences. Settings holds
-the set-and-forget administration: connections, security, backups, and the
-like. A search box above the menu filters both menus as you type and jumps
-to the match. This page covers the appearance and on-screen features and
-where each lives.
+The Settings page is a single menu grouped under plain-language headings:
+Kitchen, Devices, This Device, Connections, and System. Nothing is hidden
+behind a toggle, and a search box above the menu filters it as you type and
+jumps to the match. This page covers the appearance and on-screen features:
+Appearance, Display & Sleep, the Start Page and Stream Deck editors, and
+Recipe suggestions. Each section below says where its setting lives.
 
 ## Themes
 
-Settings, Personalization, Appearance. Pick a colour theme for the whole app; it
+Settings, Appearance. Pick a colour theme for the whole app; it
 applies on every page and device because it is stored on the server.
 
 - **Built-in themes:** a default dark and light, plus several bundled
@@ -27,7 +26,7 @@ buttons, and the status badges stay legible.
 
 ## Background image
 
-Settings, Personalization, Appearance, Background image. Paint an optional photo
+Settings, Appearance, Background image. Paint an optional photo
 behind the whole UI. Upload a JPG, PNG, WebP, or GIF (up to 8 MB) or paste an
 image URL, and use the opacity slider so the interface stays readable over it.
 It applies on every page.
@@ -42,8 +41,8 @@ Thermometers. On a phone or a narrow panel the top row tucks into the menu
 button, which lists every area, so navigation works one-handed. All of it can
 be rearranged.
 
-Settings, Personalization, Appearance holds the tab editor; the on-screen
-navigation bar lives under Personalization, Screen & Sleep.
+Settings, Appearance holds the tab editor; the on-screen
+navigation bar lives under Display & Sleep.
 
 - **Tab editor:** drag a row to reorder it, or use the up/down buttons. Drop a
   tab onto a folder (or onto any tab already inside one) to nest it; the parent
@@ -64,7 +63,7 @@ navigation bar lives under Personalization, Screen & Sleep.
 
 ## Home screen: Glance, or a custom Start Page
 
-Settings, Personalization, Start Page & Stream Deck. The home screen is served
+Settings, Start Page. The home screen is served
 at `/ui/start` and comes in two styles, picked with the Home style switch:
 
 - **Glance** (the default) builds itself: big square buttons for your main
@@ -102,9 +101,9 @@ The custom layout offers:
 On a Pi appliance the section shows a toggle at the top to switch between
 the on-screen Start Page and the physical deck's editor.
 
-## Screen & Sleep
+## Display & Sleep
 
-Settings, Personalization, Screen & Sleep gathers everything about the screen:
+Settings, Display & Sleep gathers everything about the screen:
 interface scale, rotation, display sleep, the screensaver, the on-screen
 navigation bar and keyboard, quiet mode, and (on a Pi appliance) the scheduled
 reboot.
@@ -136,7 +135,7 @@ or key press skips it.
 The screensaver is the softer counterpart to Display sleep: after the idle
 minutes the page dims to a moving clock instead of powering the panel off,
 which suits panels that wake slowly or misbehave when switched off. Any touch
-brings the page right back. It is configured per device in Screen & Sleep:
+brings the page right back. It is configured per device in Display & Sleep:
 
 - **Style**: the bouncing Pantry Raider logo (with a slow, normal, or fast
   glide speed), a retro canvas saver (flying toasters or a starfield), or a
@@ -210,7 +209,7 @@ few takes for each kind of weather and rotates through them day by day.
 
 ## On-screen Home Assistant events and camera pop-ups
 
-Settings, Connections, On-screen notifications and camera pop-ups. A Home
+Settings, Home Assistant, On-screen notifications and camera pop-ups. A Home
 Assistant automation can push notification toasts and full-screen camera
 pop-ups to a device's display. Whether a device shows them is a per-device
 choice (follow the server default, always show, or never show), which is useful

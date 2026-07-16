@@ -117,7 +117,7 @@ so secure access is added in front of it. Pick whichever fits your setup:
   `localhost:9284` gets an automatic Let's Encrypt certificate for a public
   hostname. Terminate TLS at the proxy and forward HTTP to Pantry Raider on the
   LAN.
-- **Tunnel.** The built-in remote-access tunnel (Settings, Connections)
+- **Tunnel.** The built-in remote-access tunnel (Settings, Forager)
   publishes the app over HTTPS without opening a port, which is the easiest way
   to reach it securely from outside the LAN.
 - **Self-signed, LAN only.** For a closed network you can place any of the above

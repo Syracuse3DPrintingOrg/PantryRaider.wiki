@@ -76,6 +76,9 @@ control and is only changed with the `CLOUD_BASE_URL` environment variable.
 | Setting | Secret | Server | Pi Hosted | Pi Remote |
 | --- | --- | --- | --- | --- |
 | `scanner_type` | | Editable | Editable | Device-local |
+| `scanner_uart_enabled` | | Editable | Editable | Device-local |
+| `scanner_uart_port` | | Editable | Editable | Device-local |
+| `scanner_uart_baud` | | Editable | Editable | Device-local |
 | `barcode_global_capture` | | Editable | Editable | Device-local |
 | `extra_api_key_names` | | Editable | Editable | Device-local |
 | `barcode_enrichment` | | Editable | Editable | Inherited (read-only) |
@@ -84,6 +87,12 @@ control and is only changed with the `CLOUD_BASE_URL` environment variable.
 | `llm_expiry_enabled` | | Editable | Editable | Inherited (read-only) |
 | `enrich_provider` | | Editable | Editable | Inherited (read-only) |
 | `enrich_model` | | Editable | Editable | Inherited (read-only) |
+
+`scanner_uart_enabled`, `scanner_uart_port`, and `scanner_uart_baud` (Settings,
+Scanning & AI) read a serial (UART) barcode scanner wired to the device, for
+example one on a Pi's GPIO serial pins. They stay device-local because the
+scanner is physically attached to one machine, so each device sets its own port
+(`/dev/serial0` by default) and baud rate (9600 by default).
 
 ## Community shelf life
 
@@ -227,6 +236,7 @@ and are device-local. They do not apply to a server install.
 | `lan_scan_cidr` | | Editable | Editable | Device-local |
 | `has_streamdeck` | | Not applicable | Editable | Device-local |
 | `streamdeck_key_count` | | Not applicable | Editable | Device-local |
+| `streamdeck_rotation` | | Not applicable | Editable | Device-local |
 | `display_touch` | | Not applicable | Editable | Device-local |
 | `display_margin_top` | | Not applicable | Editable | Device-local |
 | `display_margin_right` | | Not applicable | Editable | Device-local |
@@ -255,10 +265,10 @@ and are device-local. They do not apply to a server install.
 | `streamdeck_idle_timeout` | | Not applicable | Editable | Device-local |
 | `streamdeck_logo_when_display_off` | | Not applicable | Editable | Device-local |
 
-The kiosk display cards (Settings, Personalization, Screen & Sleep) and the
-Stream Deck editor (Settings, Personalization, Start Page & Stream Deck) are
+The kiosk display cards (Settings, Display & Sleep) and the
+Stream Deck editor (Settings, Stream Deck) are
 shown only on the Pi modes (the `peripherals` feature flag is Pi-only).
-`device_hostname` is offered on every mode (Settings, Devices & Fleet)
+`device_hostname` is offered on every mode (Settings, Network)
 because it controls how browser links are built.
 
 `display_margin_top` / `display_margin_right` / `display_margin_bottom` /
@@ -302,7 +312,7 @@ keyboard. On by default; turn it off on a kiosk with a keyboard attached.
 Like the screensaver, it is offered on server installs too, because any
 browser can be put in kiosk (touch) mode.
 
-`kiosk_auto_home_enabled` is "Return to home when idle" (Settings, Screen):
+`kiosk_auto_home_enabled` is "Return to home when idle" (Settings, Display & Sleep):
 after `kiosk_auto_home_seconds` without a touch, a kiosk drifts back to its
 home page so the next person starts fresh. Pages named in
 `kiosk_auto_home_exempt` (by default `cook,current_recipe,weather,camera,timers`,
@@ -372,8 +382,8 @@ is).
 server (or a standalone install) and a Pi Remote inherits it and applies it to
 its own clock on each sync. `clock_format` rides with it: Auto, 12-hour, or
 24-hour reading for the screensaver clock, the weather page, and timestamps,
-also set once on the main server and inherited by every Pi Remote. The scheduled reboot (Settings, Personalization,
-Screen & Sleep) applies only to a Pi appliance; the frequency can be Off,
+also set once on the main server and inherited by every Pi Remote. The scheduled reboot (Settings, Display
+& Sleep) applies only to a Pi appliance; the frequency can be Off,
 Nightly, or Weekly with a day-of-week picker. The `update_last_*` fields record
 the most recent update check and are maintained by the app.
 
@@ -447,7 +457,7 @@ sessions survive a restart.
 `local_device_pairing_enabled` (default on) lets a new Pi Remote on the same
 network request its own API key from this server during its setup wizard: the
 device and the server both display a short code, and nothing is issued until a
-signed-in user confirms the codes match under Settings, Devices. Requests are
+signed-in user confirms the codes match under Settings, Bandit Remotes. Requests are
 only accepted from private (LAN) addresses. Turn it off to require creating
 and pasting keys by hand. Not applicable on a satellite, which hands out no
 keys of its own.
@@ -567,7 +577,7 @@ Readings can come from two sources, together or alone:
 
 - **The Bluetooth reader.** The radio belongs to the host, not the app
   container, so a small host-side reader service reads the thermometers and
-  reports to the app. On a Pi appliance the Thermometers pane sets it up in
+  reports to the app. On a Pi appliance the Thermometers & Sensors pane sets it up in
   one click (Set up for me, through the host bridge); it can also be chosen
   at provision time (`ENABLE_GADGETS=true`) or installed by hand
   (`sudo foodassistant-gadgets-setup`). On a plain server the reader is a
@@ -605,7 +615,7 @@ polled by the device that lists them.
 Hygrometers (fridge, freezer, pantry, and room temperature + humidity
 sensors: Govee H5075-class, Xiaomi LYWSD03MMC on the community ATC firmware,
 SwitchBot Meter, Inkbird IBS-TH) are a separate device class read by the same
-Bluetooth reader, with their own section in Settings, Thermometers and their
+Bluetooth reader, with their own section in Settings, Thermometers & Sensors and their
 own block on the Time & Temp page. `hygrometers_enabled` is the class's own
 switch, off by default; adding your first hygrometer turns it on.
 `hygrometer_devices` holds the added sensors with their names, location
@@ -698,7 +708,7 @@ the section does not render on Pi Remote.
 | `cub_poll_seconds` | | Editable | Editable | Not shown |
 | `cub_auto_update` | | Editable | Editable | Not shown |
 | `cub_ble_advertise` | | Editable | Editable | Not shown |
-| `cub_ble_relay` | | Editable | Editable | Not shown |
+| `cub_ble_relay` | | Not shown (config/env) | Not shown (config/env) | Not shown |
 
 `cub_auto_update` (on by default, matching `auto_update` for the app itself)
 lets a Cub keep its own firmware current: it checks the server it is paired
@@ -706,7 +716,7 @@ with for the firmware that goes with this install's version and flashes it
 when the kitchen is quiet. Turn it off and a Cub only updates when someone
 asks it to. Per-Cub overrides work here like the rest of this section, so one
 Cub can sit still while the rest of the fleet follows along. The switch lives
-in the Bandit Cubs panel of the Devices pane, and each Cub's card has a
+in the Bandit Cubs panel of the Bandit Remotes pane, and each Cub's card has a
 "Firmware updates" choice that either follows the fleet or overrides it.
 
 `cub_ble_relay` (off by default) is the beacon's mirror image: instead of a
