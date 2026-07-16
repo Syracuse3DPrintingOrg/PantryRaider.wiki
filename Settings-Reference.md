@@ -696,8 +696,17 @@ the section does not render on Pi Remote.
 | `cub_rotation` | | Editable | Editable | Not shown |
 | `cub_rotate_seconds` | | Editable | Editable | Not shown |
 | `cub_poll_seconds` | | Editable | Editable | Not shown |
+| `cub_auto_update` | | Editable | Editable | Not shown |
 | `cub_ble_advertise` | | Editable | Editable | Not shown |
 | `cub_ble_relay` | | Editable | Editable | Not shown |
+
+`cub_auto_update` (on by default, matching `auto_update` for the app itself)
+lets a Cub keep its own firmware current: it checks the server it is paired
+with for the firmware that goes with this install's version and flashes it
+when the kitchen is quiet. Turn it off and a Cub only updates when someone
+asks it to. Per-Cub overrides work here like the rest of this section, so one
+Cub can sit still while the rest of the fleet follows along. No settings-pane
+row yet.
 
 `cub_ble_relay` (off by default) is the beacon's mirror image: instead of a
 device broadcasting to Cubs, the Cubs listen for the kitchen sensors and
