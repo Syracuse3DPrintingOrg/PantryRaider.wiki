@@ -705,8 +705,9 @@ lets a Cub keep its own firmware current: it checks the server it is paired
 with for the firmware that goes with this install's version and flashes it
 when the kitchen is quiet. Turn it off and a Cub only updates when someone
 asks it to. Per-Cub overrides work here like the rest of this section, so one
-Cub can sit still while the rest of the fleet follows along. No settings-pane
-row yet.
+Cub can sit still while the rest of the fleet follows along. The switch lives
+in the Bandit Cubs panel of the Devices pane, and each Cub's card has a
+"Firmware updates" choice that either follows the fleet or overrides it.
 
 `cub_ble_relay` (off by default) is the beacon's mirror image: instead of a
 device broadcasting to Cubs, the Cubs listen for the kitchen sensors and
