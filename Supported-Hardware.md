@@ -101,6 +101,13 @@ and a full-strength power supply; see
 No dedicated camera is needed. Use your phone's browser to photograph food items and
 receipts, the native camera opens directly from the web UI.
 
+### Presence sensors
+
+A Pi appliance with a display can wake the screen as you walk up, using a 24GHz
+mmWave presence sensor on the GPIO header. The tested part is the HLK-LD2410C
+(about $5); see [mmWave presence sensor](https://github.com/Syracuse3DPrintingOrg/PantryRaider/blob/main/docs/hardware/presence-sensor.md) for which modules
+work and how to wire them.
+
 ### Bluetooth kitchen thermometers
 
 A Pi appliance with a Bluetooth radio (built in on a Pi 4/5) can read meat and
