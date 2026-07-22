@@ -60,10 +60,15 @@ For a fixed kiosk you can run a scan-engine module **hands-free** (scan on sight
 button). The [Waveshare Barcode Scanner Module guide](Barcode-Scanner-Setup) has
 the ready-to-scan configuration codes for that.
 
-On a Raspberry Pi appliance you can also wire a 3.3V scan engine straight to the
-serial pins, no USB port used. It stays dark and only reads while a scan page is open.
+On a Raspberry Pi appliance you can also wire a scan engine straight to the serial
+pins, no USB port used. A 3.3V Waveshare-style engine wires directly and stays dark
+until a scan page is open. The **SEENGREAT Barcode Scanner Reader** is also supported,
+with two caveats: it is a 5V module, so its data-out wire needs a level shifter or a
+two-resistor divider before the Pi (the Pi's serial input is not 5V tolerant), and it
+ships acting as a USB keyboard, so you must scan its "serial port output" and
+"continuous scanning" configuration barcodes once before the serial pins say anything.
 The [wired UART barcode scanner guide](https://github.com/Syracuse3DPrintingOrg/PantryRaider/blob/main/docs/hardware/uart-barcode-scanner.md) has the wiring and the
-one-time setup.
+one-time setup for both.
 
 The camera-based scanner in the web UI also works on any device with a camera (e.g. your
 phone), no dedicated hardware required.

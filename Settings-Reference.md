@@ -677,6 +677,15 @@ reports no connection.
 | --- | --- | --- | --- | --- |
 | `stemma_enabled` | | Device-local (no bus) | Device-local | Device-local |
 | `stemma_devices` | | Device-local (no bus) | Device-local | Device-local |
+| `neokey_rest_color` | | Device-local (no bus) | Device-local | Device-local |
+| `neokey_timer_color` | | Device-local (no bus) | Device-local | Device-local |
+
+The two colors are what the keys wear: `neokey_rest_color` (default the brand
+pink, `#F2006E`) away from the Manage screen, and `neokey_timer_color`
+(default red, `#FF0000`) for the timer countdown bar and its finished-timer
+flash. Both are picked on the device the pad is plugged into; a satellite
+sends its own choice along with the LED poll, so the server never overrides
+it.
 
 A satellite usually stands in the kitchen with the Bluetooth radio while the
 main server sits in a closet with none, so by default a satellite hands every
