@@ -103,6 +103,8 @@ All notable changes to Pantry Raider are recorded here. The format is based on
 
 ### Fixed
 
+- **The sniff test, toss, and print buttons on the Expiring page actually respond now.** A product name rendered into those buttons broke the page's click handlers (the quotes in the name ended the button's code early), so tapping them did nothing at all, with no message. The names are now written in safely, and a test renders the page with a real product name and proves every button holds a complete handler.
+
 - **The live demo now says why a change did not happen.** Buttons that write (the sniff test, toss, and friends) on the read-only demo used to fail with no useful message, which read as the button doing nothing. They now show the demo's own answer: this is a live demo, changes are turned off here.
 
 - **No sniff test on items with a real expiration date.** The sniff test's keep-it-longer chips (+1, +3, +5 days) exist for best-before dates, which are quality guesses. An item whose date is a hard expiration (a safety date, the way its product is set up in Grocy) no longer offers them, on the Expiring page or on the review screen, and the row says why instead of leaving a silent gap. Using the item up or tossing it still takes one tap.
