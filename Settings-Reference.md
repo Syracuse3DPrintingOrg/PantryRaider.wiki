@@ -667,7 +667,8 @@ Accessories section in Settings, Thermometers & Sensors. `stemma_enabled` is
 the class's own switch, off by default; adding your first accessory turns it
 on. `stemma_devices` holds the added boards, each keyed by its bus and
 address (`i2c:1:0x30`), with a name and per-kind options (a NeoKey carries
-its four key-to-mode mappings and its LED brightness). Both are device-local
+its four key assignments, each a scanner mode, a page to open, or a timer
+action, plus its LED brightness). Both are device-local
 and, unlike the Bluetooth classes, are never pulled from or mirrored to a
 main server: a board is plugged into one device, so it belongs to that
 device. A server has nothing to plug a board into, so the section renders but
