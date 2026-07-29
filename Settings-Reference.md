@@ -263,6 +263,10 @@ and are device-local. They do not apply to a server install.
 | `kiosk_auto_home_enabled` | | Editable | Editable | Device-local |
 | `kiosk_auto_home_seconds` | | Editable | Editable | Device-local |
 | `kiosk_auto_home_exempt` | | Editable | Editable | Device-local |
+| `kiosk_split_enabled` | | Editable | Editable | Device-local |
+| `kiosk_split_primary` | | Editable | Editable | Device-local |
+| `kiosk_split_secondary` | | Editable | Editable | Device-local |
+| `kiosk_split_lock_primary` | | Editable | Editable | Device-local |
 | `streamdeck_idle_timeout` | | Not applicable | Editable | Device-local |
 | `streamdeck_logo_when_display_off` | | Not applicable | Editable | Device-local |
 
@@ -326,6 +330,18 @@ home page so the next person starts fresh. Pages named in
 the pages you actively watch) are left alone so the screen never jumps away
 mid-cook. Off by default, and all three stay device-local so each screen keeps
 its own idle behaviour. Like the screensaver, it is offered on every mode.
+
+`kiosk_split_enabled` is the split screen (Settings, Display & Sleep): the
+display shows two app pages at once, side by side on a wide panel and stacked
+on a tall one, made for ultrawide and tall bar panels (a Waveshare 480x1920,
+for example). `kiosk_split_primary` and `kiosk_split_secondary` pick the page
+each pane starts on, and `kiosk_split_lock_primary` keeps the first pane on
+its page (Glance as an always-on status panel is the natural pairing) while
+the second pane browses the whole app normally; navigation inside a pane
+stays inside that pane. When the split is on, a display that starts in kiosk
+mode and lands on Glance opens the split view automatically, and it is always
+available directly at `/ui/split`. All four stay device-local: the split
+exists because of the panel's shape, and every panel differs.
 
 `streamdeck_logo_when_display_off` puts the Pantry Raider logo across the
 Stream Deck keys while the display is asleep, so the deck reads as resting

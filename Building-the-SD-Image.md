@@ -104,14 +104,21 @@ curl -fsSL https://raw.githubusercontent.com/Syracuse3DPrintingOrg/PantryRaider/
 
 Recognized variables: `DEPLOYMENT_MODE` (`pi_hosted` | `pi_remote` | `server`),
 `REMOTE_SERVER_URL`, `ENABLE_MEALIE`, `ENABLE_OLLAMA`, `ENABLE_KIOSK`,
-`ENABLE_STREAMDECK`, `DISPLAY_ROTATION`, `HOSTNAME`, `ENABLE_BOOT_SPLASH`.
-Anything left unset is auto-detected (kiosk/Stream Deck default to whether the
-hardware is attached).
+`ENABLE_STREAMDECK`, `DISPLAY_ROTATION`, `HOSTNAME`, `ENABLE_FB_SPLASH`,
+`ENABLE_BOOT_SPLASH`. Anything left unset is auto-detected (kiosk/Stream Deck
+default to whether the hardware is attached).
 
-Set `ENABLE_BOOT_SPLASH=true` to show the Pantry Raider logo during boot instead
-of the console text (a kiosk device only). It is off by default while the
-on-screen handoff is tuned per display; if installing it does not suit a given
-board, the device keeps its normal quiet boot rather than risk a blank screen.
+A kiosk device shows the Pantry Raider mark on screen moments after power-on
+instead of scrolling boot text, then hands the display to the app when it is
+ready. This is on by default and completely fail-safe: if the screen cannot be
+painted for any reason, the device simply keeps its plain quiet boot. Set
+`ENABLE_FB_SPLASH=false` to turn it off.
+
+`ENABLE_BOOT_SPLASH=true` additionally installs a Plymouth boot theme (an
+animated splash that starts even earlier in boot). It stays off by default
+while the on-screen handoff is tuned per display; if installing it does not
+suit a given board, the device keeps its normal boot rather than risk a blank
+screen.
 
 ## Step 4: Complete setup in the browser
 
