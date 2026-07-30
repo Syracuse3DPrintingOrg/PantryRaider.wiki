@@ -118,6 +118,14 @@ All notable changes to Pantry Raider are recorded here. The format is based on
 
 ### Fixed
 
+- **The setup wizard's progress bar counts straight through on every install.** A server install skips the Hardware step, and the progress dots used to show it: the numbers jumped 1, 2, 4 with a hole in the connecting line where 3 had been. The visible steps now number themselves 1 through 6 with an unbroken line. On a phone, the seven step labels used to pile onto each other; now just the current step's name shows under its dot, so finishing setup from a phone (the way the kiosk's QR code suggests) looks right.
+
+- **The wizard's Inventory step no longer spins forever on a server.** On a plain server install with no inventory service answering yet, the step showed "Getting your inventory ready" with a spinner that never resolved, then Finish failed on a requirement the step had said was nothing to worry about. The step now connects a detected local inventory service on the spot, and when none answers it says so plainly and points at the Advanced fields for connecting your own. The finish-time error also says "An inventory address is required. Go to Inventory" instead of naming Grocy, matching what the wizard actually calls that step.
+
+- **The Glance page scrolls on a phone.** On a phone-sized screen the launcher's last row of tiles was clipped at the bottom edge with the Review, Alerts, and Expiring pills drawn over it. The page now scrolls on small portrait screens, so every tile keeps its full size and the pills sit below the last row instead of on top of it.
+
+- **The AI step's Test Connection speaks the current sign-in language.** Testing Forager before signing in used to answer "Enter a pairing code in the Forager card first", instructions for a card that is not on the wizard at all. It now says to sign in with your Forager account first.
+
 - **Recipe ingredient sections hold together on every surface.** A recipe photographed or scanned across several pages no longer loses lines when only some pages carry section headings; every ingredient reaches the review editor, with the ungrouped ones listed first above the named sections. The Optimize button now keeps a recipe's ingredient groups instead of flattening them into one list. On the Line shows the section headings above their ingredients, the way the recipe was written. And a saved recipe's prep, cook, and total times can no longer be wiped by an update that never mentions them; only an edit that actually clears a time clears it.
 
 - **The sniff test, toss, and print buttons on the Expiring page actually respond now.** A product name rendered into those buttons broke the page's click handlers (the quotes in the name ended the button's code early), so tapping them did nothing at all, with no message. The names are now written in safely, and a test renders the page with a real product name and proves every button holds a complete handler.
