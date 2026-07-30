@@ -112,6 +112,16 @@ reboot.
   key press, or Stream Deck button wakes it. On kits with the built-in
   accelerometer, **Wake on motion** also wakes the screen when the device is
   moved or bumped (Auto turns it on exactly when the sensor is fitted).
+- **Split screen** shows two app pages at once, each in its own pane: side by
+  side on a wide panel, top and bottom on a tall one, a natural fit for
+  bar-shaped panels like the Waveshare 480x1920. Pick the page each pane
+  starts on, and lock the first pane to its page to keep it as an always-on
+  status panel (Glance on one side, the full app on the other) while the
+  second pane browses normally; anything you open there stays in that pane.
+  A display that starts in kiosk mode and lands on Glance opens the split
+  automatically once the option is on, and the screensaver still covers the
+  whole screen, above both panes. A per-device choice, like the rest of this
+  section.
 - **Scheduled reboot** (Pi appliances) restarts the device automatically:
   Off, Nightly, or Weekly with a day-of-week picker, at the time you choose.
 - **Return to home when idle** drifts a kiosk back to its home page after a

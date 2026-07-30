@@ -13,7 +13,7 @@ Interactive docs (Swagger UI) are available at `/docs` when the app is running.
 | `GET /ui/expiring` | Expiring items view |
 | `GET /ui/add` | Manage (add, consume, shopping list, audit; barcode, photo, manual) |
 | `GET /ui/pending` | Review: scanned and photographed items waiting for confirmation |
-| `GET /ui/audit` | Pantry audit (read-only, location-scoped stock count) |
+| `GET /ui/audit` | Pantry audit (stock count; scanning never writes back, corrections are opt-in) |
 | `GET /ui/journal` | Stock journal (recent Grocy transactions) |
 | `GET /ui/defaults` | Expiry defaults editor |
 | `GET /ui/cook` | Recipe suggestions ranked by inventory |
@@ -86,16 +86,19 @@ tiles (Stock up, Use stock, Shopping list, Audit stock) are this same mode.
 
 ## Pantry Audit
 
-A read-only, location-scoped stock count. Scans are recorded against the active
-session and compared to the location's Grocy stock; nothing is written to Grocy.
-On a satellite these forward to the main server.
+A stock count. Scans are recorded against the active session and compared to
+Grocy's stock for the chosen scope (all areas by default, or one storage
+location); scanning never writes to Grocy. The one deliberate write is
+`POST /audit/apply`, run only from the page's Apply corrections button after
+a confirmation. On a satellite these forward to the main server.
 
 | Endpoint | Description |
 |---|---|
 | `GET /audit/locations` | List storage locations to pick from |
-| `POST /audit/start` | Begin an audit session locked to one location |
+| `POST /audit/start` | Begin an audit session (all areas, or locked to one location) |
 | `POST /audit/scan` | Record a scanned item as seen for the session |
 | `GET /audit/status` | Expected vs scanned, with missing and unexpected items (polled by the page) |
+| `POST /audit/apply` | Opt-in corrections: set each counted item's stock to the scanned amount; items never scanned are left as they were |
 | `POST /audit/stop` | End the session |
 
 ## Nutrition / Food Intake
