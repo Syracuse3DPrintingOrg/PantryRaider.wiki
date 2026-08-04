@@ -276,6 +276,14 @@ shown only on the Pi modes (the `peripherals` feature flag is Pi-only).
 `device_hostname` is offered on every mode (Settings, Network)
 because it controls how browser links are built.
 
+The Recovery hotspot card (Settings, Network) is Pi-only and its two values
+(the hotspot name and password) live on the device host, not in the settings
+store: the app writes them through the host bridge (`POST /ap/config`), which
+lands them in `/etc/hostapd/hostapd.conf`, `/etc/foodassistant/ap-ssid`,
+`/etc/foodassistant/ap-passphrase`, and the boot-partition
+`pantry-raider-hotspot.txt` mirror. They never sync between devices; each
+appliance's hotspot is its own.
+
 `display_margin_top` / `display_margin_right` / `display_margin_bottom` /
 `display_margin_left` are the Advanced display safe-area insets (pixels the
 kiosk holds back from each edge). They stay device-local because every panel's
@@ -601,8 +609,10 @@ Readings can come from two sources, together or alone:
 - **The Bluetooth reader.** The radio belongs to the host, not the app
   container, so a small host-side reader service reads the thermometers and
   reports to the app. On a Pi appliance the Thermometers & Sensors pane sets it up in
-  one click (Set up for me, through the host bridge); it can also be chosen
-  at provision time (`ENABLE_GADGETS=true`) or installed by hand
+  one click (Set up for me, through the host bridge, offered from the Probes
+  and Accessories sections alike); it also installs itself at provision time
+  when a plug-in accessory is detected (`ENABLE_GADGETS=auto`, the default;
+  force with `true`/`false`) or by hand
   (`sudo foodassistant-gadgets-setup`). On a plain server the reader is a
   host-side install: run `scripts/image-build/foodassistant-gadgets-setup`
   on a host with a Bluetooth radio (see `gadgets/README.md`); the pane
