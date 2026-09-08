@@ -96,6 +96,43 @@ unattended pull cannot move you onto a breaking release.
 To move a backend to a newer version, back up first, then bump the tag in your
 compose file and recreate just that service.
 
+### Grocy updated and inventory stopped loading
+
+**Symptom.** The Inventory and Expiring pages show a banner starting "Grocy
+is running but reported a problem with its own setup", quoting an "Invalid
+setting in config.php" message about `AUTH_CLASS`. Refresh does not help.
+Grocy's own web page shows the same message. `/health` reports `grocy:
+error` with the cause in `grocy_detail`.
+
+**Cause.** Grocy 4.7.0 moved its login handler into a new namespace. A
+`config.php` written by an older Grocy still says
+`Setting('AUTH_CLASS', 'Grocy\Middleware\DefaultAuthMiddleware');`, and once
+the Grocy image updates (an unpinned `:latest`, or a bump of the pin), Grocy
+refuses every request until that line changes. The stacks Pantry Raider ships
+pin Grocy, so this mostly hits a Grocy you run separately.
+
+**Fix on a server or Unraid install.** In Grocy's data folder (`/config/data`
+inside the container; on Unraid, `/mnt/user/appdata/<your grocy>/data`), back
+up `config.php`, then change the line to:
+
+```php
+Setting('AUTH_CLASS', 'Grocy\Middleware\Auth\DefaultAuthMiddleware');
+```
+
+Grocy picks the change up within a few seconds; press Refresh in Pantry
+Raider. One-liner for a Grocy container named `grocy`:
+
+```bash
+docker exec grocy sh -c 'cp -p /config/data/config.php /config/data/config.php.bak && sed -i "s/Grocy\\\\Middleware\\\\DefaultAuthMiddleware/Grocy\\\\Middleware\\\\Auth\\\\DefaultAuthMiddleware/" /config/data/config.php'
+```
+
+**Appliances repair themselves.** A Pi Hosted appliance checks the running
+Grocy on every update and fixes the line (backup first), and the banner
+offers a **Repair Grocy config** button that does the same on demand. The
+compose stacks also mount a start-up script into the Grocy container
+(`docker/grocy-init`) so a future Grocy update fixes itself when the
+container starts.
+
 ### Reverse proxy and URL caveat
 
 You can put Pantry Raider behind a reverse proxy (for example Pangolin) to get a

@@ -273,6 +273,8 @@ docker compose up -d grocy   # or mealie / ollama
 
 Check each project's release notes before a major bump - Mealie in particular has had breaking schema migrations between major versions. Pantry Raider's own image is versioned separately via `FOODASSISTANT_TAG` (see above).
 
+**Grocy in particular:** a Grocy release can rename a class that its saved `config.php` points at. Grocy 4.7.0 did exactly that (`AUTH_CLASS` moved to `Grocy\Middleware\Auth\DefaultAuthMiddleware`), and a `config.php` written by an older Grocy makes every API call answer with an error page, so the inventory stops loading. The compose files therefore mount a small start-up script into the Grocy container (`docker/grocy-init`) that fixes that line on its own, backup first. Before bumping the Grocy pin, compare the new version's `config-dist.php` against yours, and only bump in a release that carries that script. If Grocy moved and the inventory stopped loading, see [Grocy updated and inventory stopped loading](Platforms#grocy-updated-and-inventory-stopped-loading).
+
 ### Dependencies
 
 The Docker image installs from `service/requirements.txt`, which uses `==` pins for direct dependencies. A fully hash-locked file resolving the entire transitive tree lives alongside it at `service/requirements.lock` for reproducible, verifiable builds. The lockfile is additive; the build still reads `requirements.txt`.
