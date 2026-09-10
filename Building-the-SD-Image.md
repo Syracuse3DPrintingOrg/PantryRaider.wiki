@@ -104,7 +104,7 @@ curl -fsSL https://raw.githubusercontent.com/Syracuse3DPrintingOrg/PantryRaider/
 
 Recognized variables: `DEPLOYMENT_MODE` (`pi_hosted` | `pi_remote` | `server`),
 `REMOTE_SERVER_URL`, `ENABLE_MEALIE`, `ENABLE_OLLAMA`, `ENABLE_KIOSK`,
-`ENABLE_STREAMDECK`, `DISPLAY_ROTATION`, `HOSTNAME`, `ENABLE_FB_SPLASH`,
+`ENABLE_STREAMDECK`, `DISPLAY_ROTATION`, `PR_HOSTNAME`, `ENABLE_FB_SPLASH`,
 `ENABLE_BOOT_SPLASH`. Anything left unset is auto-detected (kiosk/Stream Deck
 default to whether the hardware is attached).
 

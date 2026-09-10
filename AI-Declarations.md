@@ -18,8 +18,9 @@ Grocy and Mealie instances), not just generated and shipped.
 
 Use caution when installing software on your network, and review what you run
 before you run it. That is good practice for any project, with or without AI
-involvement. Pantry Raider is open source, so you can read the code, check the
-dependencies, and decide for yourself.
+involvement. Pantry Raider is source-available and free for personal and
+non-commercial use, so you can read the code, check the dependencies, and decide
+for yourself.
 
 If you find a problem or have a question about how something works, the source
 is on [GitHub](https://github.com/Syracuse3DPrintingOrg/PantryRaider).

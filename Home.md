@@ -230,7 +230,7 @@ docker compose up -d
 
 > The GHCR package must be **Public**, or the pull fails with `Head "https://ghcr.io/v2/.../manifests/latest": unauthorized` and nothing (including Watchtower auto-updates) can pull the image. After the publish workflow pushes the image for the first time the package defaults to private; make it public once under the org or user Packages page (foodassistant, Package settings, Danger Zone, Change visibility, Public). If you must keep it private, run `docker login ghcr.io` with a token that has `read:packages` on each host before pulling.
 
-Pin a specific version instead of latest by setting `FOODASSISTANT_TAG=v0.7.0` in `.env`.
+Pin a specific version instead of latest by setting `FOODASSISTANT_TAG=0.18.99` in `.env`. Published tags carry no leading `v`: use the plain release number (`0.18.99`) to freeze one build, or the minor line (`0.18`) to keep picking up patch releases.
 
 **Automatic updates (server):** the prod compose runs Watchtower, which checks for a new Pantry Raider image and recreates the service container when one is published. This is **on by default** so a server install stays current without intervention, and updated Python dependencies come along for free because they are baked into the image. It only touches the Pantry Raider container (the others stay on their pinned versions) and polls daily (override with `WATCHTOWER_POLL_INTERVAL` seconds in `.env`).
 
@@ -239,7 +239,7 @@ To turn auto-updates off, stop the one service or pin to a fixed version:
 ```bash
 docker compose stop watchtower        # disable auto-updates
 # or pin a version in .env so no newer image is ever picked up:
-# FOODASSISTANT_TAG=v0.7.0
+# FOODASSISTANT_TAG=0.18.99
 ```
 
 Watchtower needs the Docker socket, which is host-root-equivalent access; that is the tradeoff for hands-off updates on a server with no host bridge.
@@ -277,14 +277,22 @@ Check each project's release notes before a major bump - Mealie in particular ha
 
 ### Dependencies
 
-The Docker image installs from `service/requirements.txt`, which uses `==` pins for direct dependencies. A fully hash-locked file resolving the entire transitive tree lives alongside it at `service/requirements.lock` for reproducible, verifiable builds. The lockfile is additive; the build still reads `requirements.txt`.
+`service/requirements.txt` is the hand-edited list, every line an exact `==` pin. `service/requirements.lock` is its full transitive resolution with a SHA-256 for every wheel, and it is the file the Docker image installs (`pip install --require-hashes -r requirements.lock`). Two builds of the same tag therefore resolve the same versions, and a wheel that changed underneath its version number fails the build instead of shipping.
 
-Regenerate the lockfile after changing `requirements.txt` with either [uv](https://docs.astral.sh/uv/) or [pip-tools](https://github.com/jazzband/pip-tools):
+The two files have to move together. Change a pin in `requirements.txt` and regenerate the lock in the same commit with [uv](https://docs.astral.sh/uv/):
 
 ```bash
-uv pip compile service/requirements.txt --generate-hashes -o service/requirements.lock
-# or, with pip-tools:
-pip-compile --generate-hashes -o service/requirements.lock service/requirements.txt
+uv pip compile service/requirements.txt --universal --python-version 3.12 --generate-hashes -o service/requirements.lock
+# add --upgrade to also refresh the transitive versions
+```
+
+`--universal` is not optional: the published image is built for both `linux/amd64` and `linux/arm64`, and a lock compiled for one architecture omits the environment markers the other needs. `pip-compile` from pip-tools has no equivalent, so use uv here. `tests/test_requirements_lock.py` fails when a pin is missing from the lock, when a pin is not exact, or when the Dockerfile stops installing from the lock.
+
+Check the result on both architectures before committing it:
+
+```bash
+uv pip install --python-platform x86_64-manylinux2014 --dry-run --require-hashes -r service/requirements.lock
+uv pip install --python-platform aarch64-manylinux2014 --dry-run --require-hashes -r service/requirements.lock
 ```
 
 To install exactly the locked set in a venv: `uv pip sync service/requirements.lock` (or `pip install --require-hashes -r service/requirements.lock`).
