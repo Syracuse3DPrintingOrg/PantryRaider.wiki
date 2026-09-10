@@ -93,6 +93,8 @@ All notable changes to Pantry Raider are recorded here. The format is based on
 
 ### Changed
 
+- **The Cub firmware's license is stated plainly.** The firmware is built with ESPHome, so it is covered by the GPL rather than the license the rest of Pantry Raider uses, and its source sits in the esphome folder of the project. That was true before and simply was not written down anywhere; now it is, in the Bandit Cubs page and in the project's own notices.
+
 - **Recipe suggestions understand your products' own units.** If Grocy knows that a bottle of your olive oil is 500 g, a recipe asking for 200 g now counts that bottle as having it, instead of guessing from the name alone; and a recipe wanting more than you actually have honestly moves to the shopping tier with the ingredient on the list. Products without a stored conversion behave exactly as before.
 
 - **Recipe suggestions now understand your products' own unit conversions.** If Grocy knows that a bottle of tahini holds 500 grams, the Cook page uses that: a recipe calling for 200 grams counts as covered by the bottle on the shelf, and a recipe calling for more than you actually have honestly moves to the "worth shopping for" tier instead of pretending you are set. The same goes for the shopping list built from a recipe, so an ingredient you are short on lands on the list. Only the conversions you have defined in Grocy are used, per product or global, and never a guess; ingredients without amounts, and products without conversions, match by name exactly as before.
@@ -127,6 +129,8 @@ All notable changes to Pantry Raider are recorded here. The format is based on
 - **Credit where it is due: the scanner, the forecast, and everything bundled.** About & Credits now names html5-qrcode, the library that actually reads a barcode through your camera, and lists python-barcode separately as the optional extra that puts a barcode on a printed label. The Weather page credits Open-Meteo, whose forecasts it shows. And a new THIRD_PARTY_NOTICES.md file lists every piece of other people's work that ships inside Pantry Raider along with its license, linked from the bottom of the About page.
 
 ### Fixed
+
+- **A Cub only takes updates from your own kitchen server.** Firmware used to accept an update pushed by anything on the same network, with nothing to authorise it, which is a way to run any code at all on a screen sitting in your kitchen. Cubs now pull updates from the server they are paired with and refuse pushes entirely. Nothing changes about how updating feels: it still happens on its own, at a quiet moment. Cubs already in service close the gap when they take their next update.
 
 - **A kitchen with no password set still talks to its own accessories.** Making a device wait for a password accidentally shut out the things that connect with an API key instead: a second screen syncing with the main server, the Stream Deck, the thermometer reader, and the Home Assistant integration all started getting turned away on a device that had no password yet. A valid key is a deliberate credential, so it is honoured again; a wrong one is still refused.
 
