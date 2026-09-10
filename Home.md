@@ -1,10 +1,13 @@
 # Pantry Raider
 
-> [!WARNING]
-> **Pre-release software.** Pantry Raider is under heavy active development and
-> has not reached 1.0. Expect rough edges, fast-moving releases, and occasional
-> breaking changes; back up your data before updating. Bug reports are very
-> welcome in the issues tab.
+> [!IMPORTANT]
+> **Public beta (0.19).** The kitchen side has been in daily use for months.
+> The parts that face other people, the Forager companion, remote access, and
+> the Bandit Cub displays, are younger, so this goes out as a beta because that
+> is what it is. Expect rough edges and occasional breaking changes; back up
+> your data before updating. Upgrading never resets a kitchen that already
+> works. Bug reports are very welcome in the issues tab, and they are the point
+> of a beta.
 
 Your data stays on your hardware; the few optional features that reach the
 internet are spelled out in the [privacy policy](https://docs.pantryraider.app/privacy/).

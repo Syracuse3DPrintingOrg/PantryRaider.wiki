@@ -10,6 +10,20 @@ All notable changes to Pantry Raider are recorded here. The format is based on
 
 ## [Unreleased]
 
+## [0.19.0] - 2026-09-10
+
+**Public beta.** This is the release Pantry Raider goes out on, and it is a
+beta on purpose: the kitchen side has been in daily use for months, but the
+parts that face other people (the Forager companion, remote access, the Bandit
+Cub displays) are younger, and a beta is an honest description of that rather
+than a hedge. Expect rough edges, tell us about them, and know that upgrading
+never resets a kitchen that already works.
+
+Everything below arrived across the 0.18 line and is collected here as the
+release you actually install. The Security section is worth reading if you host
+this yourself.
+
+
 ### Added
 
 - **Hold a device on one version.** If a release works for you and you would rather sit still for a while, write the version you want into /etc/foodassistant/pinned-version on the device and updates stay on it: no new release is installed over the top, and the update log says on every run which version the pin is holding. Delete the file and the device follows releases again from the next update. Nothing changes for anyone who does not create the file.
@@ -152,6 +166,7 @@ All notable changes to Pantry Raider are recorded here. The format is based on
 - **Restoring a backup from another device says what it does not bring.** The restore rows, the confirmation, and the result line now state plainly that a backup made on a different device restores your data and preferences, not that device's setup type or the server it answers to. This one stays itself.
 
 - **The Inventory page and the Expiring page arrive in one go.** Opening Inventory asked your pantry for the same list of stock twice, then waited on four more questions one after another, so the page took as long as all of them added together. It now asks everything at once and reads the answer it already has, which on a full pantry shows up as the list appearing noticeably sooner. The waste summary on the Expiring page does the same. Nothing about what you see changes, the Opened badge included.
+- **Bandit Cubs are display-only for the beta, and update by being flashed.** A Cub now listens to a small Bluetooth status broadcast from your kitchen and shows what it hears. It does not pair, does not hold a key, and does not talk back, so turn on Broadcast kitchen status over Bluetooth in Settings, Devices to give it something to show. Three things go away with that: a Cub no longer updates itself (plug it in and flash it from the Bandit Cubs page, about a minute), its buttons no longer start timers (they walk the on-screen views instead, forwards on one and backwards on the other), and it can no longer lend your server its radio for fridge sensors. Those are real losses and they are coming back; the reason they are gone is in the Security note below.
 
 ### Fixed
 
@@ -352,6 +367,7 @@ All notable changes to Pantry Raider are recorded here. The format is based on
 - **A page in one kitchen can no longer act on your Forager account.** Forager already refused account actions that came from another site, but a page could sidestep that check by framing its own form in a way that hides where it came from. That gap is closed: a request that will not say where it came from is now refused outright. This mattered because every kitchen address shares the same parent domain, so a page on one of them counted as close enough for the browser to send your sign-in along with it.
 - **Disabling an account now cuts off its kitchen too, not just its browser.** Turning off an account already ended its sign-ins and its remote access, but the kitchen paired to it kept its own separate key, and that key still opened the cloud backups: listing them, downloading them, and uploading more. Those are the most personal thing Forager holds. All of it now stops the moment the account is disabled. The kitchen can still see why it stopped working and can still disconnect itself.
 - **Changing your Forager password now signs out everywhere else.** People change a password because they think someone else has it, but until now that only stopped future sign-ins: anyone already signed in stayed signed in until their session eventually expired. Changing your password now ends every other session immediately. You stay signed in where you made the change, and your kitchens stay connected, since those are unlinked separately.
+- **Nothing on your network can put firmware on a Bandit Cub any more.** A Cub used to find a Pantry Raider server by itself, believe that server when it said pairing had been approved, and then install whatever firmware that server offered, on a timer, without anyone touching the device. Anything on your network could have answered first and had its own code running on your counter. Pushed updates had already been turned off for the same reason, and leaving the other half open made it look like the question had been settled. Now there is no network path onto the device at all: a Cub's software changes when you plug it into a computer and flash it, and no other way. Automatic updates come back once firmware images are signed, which is the fix that actually holds.
 
 
 ## [0.18.0] - 2026-07-11
