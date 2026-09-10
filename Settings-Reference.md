@@ -753,16 +753,18 @@ the section does not render on Pi Remote.
 | `cub_ble_advertise` | | Editable | Editable | Not shown |
 | `cub_ble_relay` | | Not shown (config/env) | Not shown (config/env) | Not shown |
 
-`cub_auto_update` (on by default, matching `auto_update` for the app itself)
-lets a Cub keep its own firmware current: it checks the server it is paired
-with for the firmware that goes with this install's version and flashes it
-when the kitchen is quiet. Turn it off and a Cub only updates when someone
-asks it to. Per-Cub overrides work here like the rest of this section, so one
+`cub_auto_update` (on by default) changes nothing for a Cub flashed from this
+release. Cubs are display-only for the beta and update by being plugged in and
+flashed, so no Cub asks this question. The setting stays because a build using
+the older network transport does ask it before installing anything, and because
+automatic updates come back for everyone once firmware images are signed.
+Read the rest of this paragraph as describing that path, not today's. Per-Cub overrides work here like the rest of this section, so one
 Cub can sit still while the rest of the fleet follows along. The switch lives
 in the Bandit Cubs panel of the Bandit Remotes pane, and each Cub's card has a
 "Firmware updates" choice that either follows the fleet or overrides it.
 
-`cub_ble_relay` (off by default) is the beacon's mirror image: instead of a
+`cub_ble_relay` (off by default, and not available for the beta) is the
+beacon's mirror image: instead of a
 device broadcasting to Cubs, the Cubs listen for the kitchen sensors and
 forward what they hear to this server, which decodes it. That is what gives a
 server with no Bluetooth radio the fridge and freezer sensors, door sensors,
@@ -771,10 +773,11 @@ point of it), but it does need a Cub flashed with the relay build option on,
 and the server hands each Cub the list of sensors it can read, so the flag is
 the only thing to set. No settings-pane row yet.
 
-`cub_ble_advertise` (off by default) turns on the Bluetooth status beacon: a
-device running the thermometer reader broadcasts the Cub summary's numbers
-(counts, soonest timer, one probe temperature; never names) for battery
-displays in radio range. It takes a Bluetooth radio and the reader to
+`cub_ble_advertise` (off by default) turns on the Bluetooth status beacon,
+which is how every Cub gets its state now: a device running the thermometer
+reader broadcasts the Cub summary's numbers (counts, soonest timer, one probe
+temperature; never names) for any display in radio range. Leave it off and a
+Cub has nothing to show. It takes a Bluetooth radio and the reader to
 broadcast, in practice a Pi appliance, but the flag is editable on a Docker
 server too: a server's Bandits pull it down with the rest of the gadget
 config, so a radio-less server is what turns its kitchen Bandit's beacon on.

@@ -10,6 +10,18 @@ All notable changes to Pantry Raider are recorded here. The format is based on
 
 ## [Unreleased]
 
+## [0.19.2] - 2026-09-10
+
+### Fixed
+
+- **Bandit Cub firmware for the beta.** The 0.19.0 release shipped without Cub
+  firmware images: taking the automatic-update machinery out left one line
+  behind that still pointed at it, and every board failed to build. The images
+  are attached to this release. Nothing about a Cub changed, and if you already
+  flashed one from an earlier release it keeps working; this only means the
+  download exists.
+
+
 ## [0.19.0] - 2026-09-10
 
 **Public beta.** This is the release Pantry Raider goes out on, and it is a
