@@ -21,4 +21,5 @@
 - [Contributing](Contributing)
 - [Security policy](Security)
 - [Code of conduct](Code-of-Conduct)
+- [Third-party notices](Third-Party-Notices)
 - [Changelog](Changelog)

@@ -817,9 +817,9 @@ stays on the device, so nothing secret is kept app-side.
 `debug_logging` is a per-device support toggle. `auto_update` and
 `update_channel` are fleet-wide: both are pulled by satellites so a main server
 and its remotes update (or hold) together, from the same source. The channel is
-`main` (every change) or `stable` (releases only); `main` is the default for
-now, with `stable` the recommended choice from release 0.8.0 on. `check_for_updates`
-(FoodAssistant-31v4) is device-local, unlike `auto_update`: it controls only
+`main` (every change) or `stable` (releases only); `main` is the default, and
+`stable` is the recommended choice for an everyday kitchen. `check_for_updates`
+is device-local, unlike `auto_update`: it controls only
 whether THIS device's passive update-notice poller ever contacts GitHub on its
 own. On by default; turning it off never disables the manual "Check for
 updates" button, which is always a user-initiated, one-off check.

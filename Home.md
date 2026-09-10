@@ -48,9 +48,9 @@ What Pantry Raider adds on top:
 - **Label and document printing** -- print food and spice labels with a drag-and-drop label designer, or send a recipe to a regular printer
 - **Bluetooth kitchen thermometers** -- read meat and probe thermometers locally, with live temperatures and target alerts on the Timers page
 
-**Try it:** there's a self-contained [interactive demo](https://github.com/Syracuse3DPrintingOrg/PantryRaider/blob/main/docs/demo/index.html) (no backend, runs in your browser) that walks through the inventory, scanning, recipe suggestions, cameras, the unit converter, and the Stream Deck. It is deployed to Cloudflare and redeploys on every push (see [`docs/demo/README.md`](https://github.com/Syracuse3DPrintingOrg/PantryRaider/blob/main/docs/demo/README.md)); you can also open `docs/demo/index.html` locally.
+**Try it:** there are two ways to look around before you install anything. [demo.pantryraider.app](https://demo.pantryraider.app) is a real, read-only Pantry Raider running in demo mode, so you can click through the app itself without setting anything up. There's also a self-contained [interactive demo](https://github.com/Syracuse3DPrintingOrg/PantryRaider/blob/main/docs/demo/index.html) (no backend, runs entirely in your browser) that walks through the inventory, scanning, recipe suggestions, cameras, the unit converter, and the Stream Deck; it's deployed to Cloudflare and redeploys on every push (see [`docs/demo/README.md`](https://github.com/Syracuse3DPrintingOrg/PantryRaider/blob/main/docs/demo/README.md)), and you can open `docs/demo/index.html` locally too.
 
-We stand on the shoulders of giants. See [About & Credits](/ui/about) in the app for the full list.
+We stand on the shoulders of giants. The full list is on the About & Credits page inside the app, under the Settings menu.
 
 All AI features are optional. You can run Pantry Raider without any AI provider configured; photo analysis and barcode enrichment will not work, but everything else does.
 
@@ -128,9 +128,9 @@ Needs [Docker](https://docs.docker.com/get-docker/) with Compose v2. One command
 curl -fsSL https://raw.githubusercontent.com/Syracuse3DPrintingOrg/PantryRaider/main/scripts/install.sh | bash
 ```
 
-Then open **http://YOUR-HOST:9284/setup** and follow the wizard: set a UI password (required by default), add your Grocy and AI provider keys, test, save.
+Then open **http://YOUR-HOST:9284/setup** and follow the wizard: set a UI password (required by default), add an AI provider key if you want photo and receipt scanning, test, save. You don't need a Grocy key. The bundled Grocy is set up for you on first run: Pantry Raider signs itself in, creates its own key, and secures the Grocy admin account.
 
-Prefer to do it by hand? Grab [`docker-compose.prod.yml`](https://github.com/Syracuse3DPrintingOrg/PantryRaider/blob/main/docker-compose.prod.yml), save it as `docker-compose.yml`, and run `docker compose up -d`.
+Prefer to do it by hand? Grab [`docker-compose.prod.yml`](https://github.com/Syracuse3DPrintingOrg/PantryRaider/blob/main/docker-compose.prod.yml), save it as `docker-compose.yml`, and run `docker compose --profile with-grocy up -d`. The `with-grocy` profile is what starts the bundled inventory backend; leave it off only if you already run Grocy elsewhere.
 
 **Bundled extras** are opt-in via profiles - add any you want to the `up` command:
 
@@ -165,9 +165,15 @@ curl -fsSL https://raw.githubusercontent.com/Syracuse3DPrintingOrg/PantryRaider/
 
 The installer detects the board, any attached display, and any Stream Deck, then asks for the deployment mode (full **Pi Hosted** stack, or a thin **Pi Remote** that only drives a kiosk/Stream Deck for a server elsewhere) and which add-ons to enable. Nothing to edit on your PC. Full walkthrough: [docs/hardware/sd-image.md](Building-the-SD-Image).
 
-### Timezone
+### Language, units, and timezone
 
-Set `TZ` in `.env` (e.g. `TZ=Europe/London`); defaults to `America/New_York`.
+The interface is English only for now. Temperatures, distances, and other
+measurements default to US units, and the app starts on US Eastern time.
+
+You can change the units and the timezone from Settings once the app is up.
+For a scripted install, set `TZ` in `.env` (e.g. `TZ=Europe/London`); it
+defaults to `America/New_York`. A Raspberry Pi appliance picks up the
+timezone from the device itself during setup.
 
 ## Configuration
 
@@ -185,7 +191,7 @@ cp .env.example .env
 Pantry Raider can run entirely offline if you use Ollama. With Ollama configured:
 
 - Photo analysis and receipt import work locally
-- Barcode lookup still contacts Open Food Facts by default; set `BARCODE_ENRICHMENT=off` to disable this (items will need manual names)
+- Scanning a barcode always asks Open Food Facts for the product name, since a barcode on its own tells you nothing; type item names in by hand to stay fully offline. Setting `BARCODE_ENRICHMENT=off` skips only the extra AI clean-up pass, not the lookup
 - Recipe suggestions from TheMealDB are disabled if you set `RECIPE_SOURCE=off` in settings
 - Grocy and Mealie run as local containers with no external calls
 
@@ -230,7 +236,9 @@ docker compose up -d
 
 > The GHCR package must be **Public**, or the pull fails with `Head "https://ghcr.io/v2/.../manifests/latest": unauthorized` and nothing (including Watchtower auto-updates) can pull the image. After the publish workflow pushes the image for the first time the package defaults to private; make it public once under the org or user Packages page (foodassistant, Package settings, Danger Zone, Change visibility, Public). If you must keep it private, run `docker login ghcr.io` with a token that has `read:packages` on each host before pulling.
 
-Pin a specific version instead of latest by setting `FOODASSISTANT_TAG=0.18.99` in `.env`. Published tags carry no leading `v`: use the plain release number (`0.18.99`) to freeze one build, or the minor line (`0.18`) to keep picking up patch releases.
+Pin a specific version instead of latest by setting `PANTRYRAIDER_TAG=0.18.101` in `.env`. The older name `FOODASSISTANT_TAG` still works, so an existing `.env` keeps doing what it always did. Published tags carry no leading `v`: use the plain release number (`0.18.101`) to freeze one build, or the minor line (`0.18`) to keep picking up patch releases.
+
+> **Going back a version is not just pulling an older image.** Settings and database changes only move forward, so an older build can find data it does not understand. If you need to return to an earlier version, restore the backup you took on that version at the same time as you pin the tag. Take a backup before every update and this stays a two-minute job.
 
 **Automatic updates (server):** the prod compose runs Watchtower, which checks for a new Pantry Raider image and recreates the service container when one is published. This is **on by default** so a server install stays current without intervention, and updated Python dependencies come along for free because they are baked into the image. It only touches the Pantry Raider container (the others stay on their pinned versions) and polls daily (override with `WATCHTOWER_POLL_INTERVAL` seconds in `.env`).
 
@@ -239,12 +247,12 @@ To turn auto-updates off, stop the one service or pin to a fixed version:
 ```bash
 docker compose stop watchtower        # disable auto-updates
 # or pin a version in .env so no newer image is ever picked up:
-# FOODASSISTANT_TAG=0.18.99
+# PANTRYRAIDER_TAG=0.18.101
 ```
 
-Watchtower needs the Docker socket, which is host-root-equivalent access; that is the tradeoff for hands-off updates on a server with no host bridge.
+Watchtower needs the Docker socket, which is host-root-equivalent access; that is the tradeoff for hands-off updates on a server with no host bridge. To keep that access narrow, Watchtower sits on its own private network shared only with Pantry Raider, so nothing else in the stack (Grocy, Mealie, Ollama, CUPS, Beszel) can reach it. The daily check runs on Watchtower's own schedule and is separate from the update switches in Settings, which control the app's own update notice.
 
-**Home Assistant add-on:** update from the add-on page in Home Assistant when a new version is offered.
+**Home Assistant add-on:** the add-on page in Home Assistant offers an update when a new add-on version is published. New add-on versions are not yet published on the same cadence as the Docker releases, so for the newest features use the Docker install above.
 
 **Built from source (development):** the dev `docker-compose.yml` mounts the code and runs with `--reload`, so a `git pull` applies changes live. Rebuild only when `requirements.txt` or the Dockerfile changes:
 
@@ -271,7 +279,7 @@ To move a backend to a newer version, **back up first** (`./scripts/backup.sh` p
 docker compose up -d grocy   # or mealie / ollama
 ```
 
-Check each project's release notes before a major bump - Mealie in particular has had breaking schema migrations between major versions. Pantry Raider's own image is versioned separately via `FOODASSISTANT_TAG` (see above).
+Check each project's release notes before a major bump - Mealie in particular has had breaking schema migrations between major versions. Pantry Raider's own image is versioned separately via `PANTRYRAIDER_TAG` (see above).
 
 **Grocy in particular:** a Grocy release can rename a class that its saved `config.php` points at. Grocy 4.7.0 did exactly that (`AUTH_CLASS` moved to `Grocy\Middleware\Auth\DefaultAuthMiddleware`), and a `config.php` written by an older Grocy makes every API call answer with an error page, so the inventory stops loading. The compose files therefore mount a small start-up script into the Grocy container (`docker/grocy-init`) that fixes that line on its own, backup first. Before bumping the Grocy pin, compare the new version's `config-dist.php` against yours, and only bump in a release that carries that script. If Grocy moved and the inventory stopped loading, see [Grocy updated and inventory stopped loading](Platforms#grocy-updated-and-inventory-stopped-loading).
 
