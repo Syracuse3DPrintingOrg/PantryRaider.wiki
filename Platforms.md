@@ -93,6 +93,16 @@ unattended pull cannot move you onto a breaking release.
 | Mealie | `ghcr.io/mealie-recipes/mealie` | `v3.19.2` | 9285 |
 | Ollama | `ollama/ollama` | `0.30.8` | 11434 |
 
+### Logs
+
+The app writes its own activity to the container log and to the debug
+download in Settings. It does not write a line for every request: a kitchen
+screen refreshes every few seconds, and on a Raspberry Pi each of those lines
+would be a write to the memory card. If you want per-request lines back while
+you chase something, set `PR_ACCESS_LOG=1` on the container and restart it.
+The container log itself is capped at three files of 10 MB, so it can never
+fill a card on its own.
+
 To move a backend to a newer version, back up first, then bump the tag in your
 compose file and recreate just that service.
 

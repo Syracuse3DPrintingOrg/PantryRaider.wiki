@@ -10,6 +10,15 @@ All notable changes to Pantry Raider are recorded here. The format is based on
 
 ## [Unreleased]
 
+### Changed
+
+- **A second kitchen screen asks its main server for everything at once.** A remote screen gets its timers, its counts and its scanner mode from the main kitchen, and it used to ask for them one after another, so every refresh waited for up to five trips across your Wi-Fi in a row. It now asks for all of them together and waits for one. On a screen at the far end of the house, where each trip is slow, that is most of the wait gone from every refresh.
+
+### Fixed
+
+- **A Raspberry Pi kitchen no longer writes to its memory card for every screen refresh.** Every request used to leave a line in the container log, and a kitchen screen refreshes every few seconds, so a Pi was writing to its SD card several times a second all day into a log that was never trimmed. Those per-request lines are off now (set PR_ACCESS_LOG=1 on the container if you ever want them back), the container log is capped so it can never fill a card, and page templates are compiled once instead of being checked for changes on every view. The app's own log lines and the debug download in Settings are unchanged.
+
+
 ## [0.19.2] - 2026-09-10
 
 ### Fixed
