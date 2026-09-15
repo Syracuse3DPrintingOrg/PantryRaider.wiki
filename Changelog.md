@@ -17,6 +17,7 @@ All notable changes to Pantry Raider are recorded here. The format is based on
 ### Fixed
 
 - **A Raspberry Pi kitchen no longer writes to its memory card for every screen refresh.** Every request used to leave a line in the container log, and a kitchen screen refreshes every few seconds, so a Pi was writing to its SD card several times a second all day into a log that was never trimmed. Those per-request lines are off now (set PR_ACCESS_LOG=1 on the container if you ever want them back), the container log is capped so it can never fill a card, and page templates are compiled once instead of being checked for changes on every view. The app's own log lines and the debug download in Settings are unchanged.
+- **Every page is quicker to switch to on a kitchen screen.** Each page used to carry about 30 KB of styling and script inside the page itself, and the Timers page nearly 70 KB, which the screen had to read through again on every tap because content inside a page cannot be kept from one page to the next. That is now in files the screen keeps, so a tap re-reads only the page's own content. Measured on a Raspberry Pi 4 kitchen screen, the kitchen answered in about 40 ms and the rest of the wait was the screen rebuilding the page; this takes a large bite out of that rest. Nothing looks or behaves differently.
 
 
 ## [0.19.2] - 2026-09-10
