@@ -50,24 +50,35 @@ device-local in each mode, see the [Settings visibility matrix](Settings-Referen
 
 ## Updates across the fleet
 
-A single "Install updates automatically" setting (on by default) drives updates
-for the whole deployment:
+The "Install updates automatically" setting (on by default) and the update
+channel work a little differently in each mode:
 
-- A `server` install applies updates through the bundled Watchtower container,
-  which checks for a new Pantry Raider image and recreates the service container
-  when one is published.
+- A `server` install is kept current by the bundled Watchtower container (the
+  maintained `ghcr.io/nicholas-fedor/watchtower`), which checks once a day for
+  a new Pantry Raider image and recreates the app container when one is
+  published. It only manages Pantry Raider's own app container and leaves any
+  Watchtower you already run alone. On a server, the channel and the switch in
+  Settings cover the Pi Remotes connected to it and the update notice; they do
+  not steer Watchtower. To stay on a release line, set `PANTRYRAIDER_TAG` (for
+  example `0.19`) in `.env`. To stop automatic installs, run
+  `docker compose stop watchtower`.
 - A `pi_hosted` appliance applies updates through the host-bridge over-the-air
-  helper, and the in-app update control on its Settings page can check and apply
-  on demand.
-- A `pi_remote` satellite inherits the flag from its main server (it is one of
-  the `SATELLITE_PULL_FIELDS`), so a server and its satellites converge on the
-  same version rather than drifting apart.
+  helper when the switch is on, and the in-app update control on its Settings
+  page can check and apply on demand.
+- A `pi_remote` satellite inherits the switch and the channel from its main
+  server (they are among the `SATELLITE_PULL_FIELDS`), so a server and its
+  satellites converge on the same version rather than drifting apart.
+
+Server installs need Docker 24 or newer with Compose v2. A server set up
+before the updater changed keeps its old compose file, and with it an updater
+that does not work with Docker 29, until you replace the file; the one-time step
+is in the README under Updating.
 
 ## Hosting the server stack
 
-The `server` and `pi_hosted` modes run the stack with Docker and Docker Compose
-v2. Optional backends are gated behind compose profiles, so you only run what you
-need.
+The `server` and `pi_hosted` modes run the stack with Docker 24 or newer and
+Docker Compose v2. Optional backends are gated behind compose profiles, so you
+only run what you need.
 
 Profiles:
 
@@ -90,8 +101,18 @@ unattended pull cannot move you onto a breaking release.
 |---------|-------|-----|------|
 | Pantry Raider | `ghcr.io/syracuse3dprintingorg/pantryraider` | `${PANTRYRAIDER_TAG}`, or the older `${FOODASSISTANT_TAG}` (default `latest`) | 9284 |
 | Grocy | `lscr.io/linuxserver/grocy` | `4.6.0` | 9383 |
-| Mealie | `ghcr.io/mealie-recipes/mealie` | `v3.19.2` | 9285 |
-| Ollama | `ollama/ollama` | `0.30.8` | 11434 |
+| Mealie | `ghcr.io/mealie-recipes/mealie` | `v3.28.0` | 9285 |
+| Ollama | `ollama/ollama` | `0.34.4` | 11434 (this device only) |
+| Watchtower (server only) | `ghcr.io/nicholas-fedor/watchtower` | `1.22.3` | none |
+| Beszel hub and agent | `henrygd/beszel`, `henrygd/beszel-agent` | `0.20.0` (same tag for both) | 8090 |
+| CUPS (server compose) | `olbat/cupsd` | pinned by digest | 6631, this device only |
+
+The bundled Ollama answers only on the device itself. Pantry Raider runs on the
+same device and reaches it from there, so nothing else needs the port. To let other
+computers on your network use it, including Pi Remotes that share the server's AI
+settings, change its port line in the compose file
+from `127.0.0.1:11434:11434` to `11434:11434`; Ollama has no password of its
+own, so only do that on a network you trust.
 
 ### Logs
 
@@ -101,7 +122,11 @@ screen refreshes every few seconds, and on a Raspberry Pi each of those lines
 would be a write to the memory card. If you want per-request lines back while
 you chase something, set `PR_ACCESS_LOG=1` on the container and restart it.
 The container log itself is capped at three files of 10 MB, so it can never
-fill a card on its own.
+fill a card on its own. That cap covers every bundled service (Grocy, Mealie,
+Ollama, CUPS, Watchtower, Beszel) on new installs, and on servers that download
+the current compose file. A Pi appliance that is already set up keeps its
+current compose file, where only the Pantry Raider log is capped, until it is
+reflashed.
 
 To move a backend to a newer version, back up first, then bump the tag in your
 compose file and recreate just that service.
@@ -129,8 +154,14 @@ up `config.php`, then change the line to:
 Setting('AUTH_CLASS', 'Grocy\Middleware\Auth\DefaultAuthMiddleware');
 ```
 
+If Grocy signs you in through LDAP or a reverse proxy, the line names
+`LdapAuthMiddleware` or `ReverseProxyAuthMiddleware` instead: keep that name
+and add `Auth\` in the same place. The banner's fix names the one your Grocy
+uses.
+
 Grocy picks the change up within a few seconds; press Refresh in Pantry
-Raider. One-liner for a Grocy container named `grocy`:
+Raider. One-liner for a Grocy container named `grocy` with the standard
+sign-in:
 
 ```bash
 docker exec grocy sh -c 'cp -p /config/data/config.php /config/data/config.php.bak && sed -i "s/Grocy\\\\Middleware\\\\DefaultAuthMiddleware/Grocy\\\\Middleware\\\\Auth\\\\DefaultAuthMiddleware/" /config/data/config.php'
@@ -138,10 +169,16 @@ docker exec grocy sh -c 'cp -p /config/data/config.php /config/data/config.php.b
 
 **Appliances repair themselves.** A Pi Hosted appliance checks the running
 Grocy on every update and fixes the line (backup first), and the banner
-offers a **Repair Grocy config** button that does the same on demand. The
+offers a **Repair inventory connection** button that does the same on demand. The
 compose stacks also mount a start-up script into the Grocy container
 (`docker/grocy-init`) so a future Grocy update fixes itself when the
-container starts.
+container starts. Both handle all three sign-in methods, and both put the
+line back if you return to Grocy 4.6.
+
+**An expected warning in Grocy's log.** When the Grocy container starts, its
+log may open with a linuxserver warning that files in `/custom-cont-init.d`
+are not owned by root. That is the start-up script above, and the warning is
+expected: the script still runs, and Grocy works normally.
 
 ### Reverse proxy and URL caveat
 
@@ -184,7 +221,8 @@ The supported providers (see `vision_provider` in `service/app/config.py`):
 - **openai**. Cloud, API key.
 - **anthropic**. Cloud, API key.
 - **ollama**. Fully local inference, no API key. Reads from an Ollama instance
-  (bundled via the `with-ollama` profile on port 11434). Local vision models are
+  (bundled via the `with-ollama` profile on port 11434, which answers only on
+  the device itself unless you publish the port). Local vision models are
   heavy, so this is best on x86-64 with plenty of RAM rather than a small SBC.
 
 If you do not want local inference, configure any one of the cloud providers and

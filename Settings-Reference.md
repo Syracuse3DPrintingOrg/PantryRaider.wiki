@@ -731,14 +731,18 @@ sync process rather than edited.
 
 ## Bandit Cubs
 
-What a Bandit Cub (a small companion display) shows is decided on the
-server it polls, never on the device. `cub_default_view` is the idle view;
-the takeover switches let running timers, an armed thermometer probe, or a
-live fridge/door alarm seize the display (`cub_alerts_take_over`, on by
-default, since spoiling groceries outrank everything); `cub_rotation` and
-the two second-counts shape the idle rotation and the poll interval. These
-live on a main install; a satellite's Cubs pair with the main server, so
-the section does not render on Pi Remote.
+What a Bandit Cub (a small companion display) shows is decided on the main
+install and carried in the kitchen's Bluetooth broadcast, never on the
+device. A Cub listens to that broadcast; it does not ask the server for
+anything. `cub_default_view` is the idle view; the takeover switches let
+running timers, an armed thermometer probe, or a live fridge/door alarm
+seize the display (`cub_alerts_take_over`, on by default, since spoiling
+groceries outrank everything); `cub_rotation` and `cub_rotate_seconds`
+shape the idle rotation. `cub_poll_seconds` only affects Cubs built with the
+older network transport, which poll the server instead of listening.
+`cub_ble_advertise` (off by default, see below) turns the broadcast on.
+These live on a main install: a Pi Remote broadcasts its main server's
+values, so the section does not render on Pi Remote.
 
 | Setting | Secret | Server | Pi Hosted | Pi Remote |
 | --- | --- | --- | --- | --- |
@@ -821,8 +825,16 @@ stays on the device, so nothing secret is kept app-side.
 `update_channel` are fleet-wide: both are pulled by satellites so a main server
 and its remotes update (or hold) together, from the same source. The channel is
 `main` (every change) or `stable` (releases only); `main` is the default, and
-`stable` is the recommended choice for an everyday kitchen. `check_for_updates`
-is device-local, unlike `auto_update`: it controls only
+`stable` is the recommended choice for an everyday kitchen on a Pi appliance.
+
+On a server, these two cover the Pi Remotes connected to it and the update
+notice; they do not steer the server's own updates. A server is updated by
+the bundled Watchtower container, which installs each new Pantry Raider image
+it finds. To keep a server on a release line, set `PANTRYRAIDER_TAG` (for
+example `0.19`) in `.env`; to stop automatic installs, run
+`docker compose stop watchtower`.
+
+`check_for_updates` is device-local, unlike `auto_update`: it controls only
 whether THIS device's passive update-notice poller ever contacts GitHub on its
 own. On by default; turning it off never disables the manual "Check for
 updates" button, which is always a user-initiated, one-off check.

@@ -140,22 +140,114 @@ If `pr.local` doesn't resolve, use the device's IP:
 `http://<device-ip>:9284/`. (Some Android devices and older Windows lack mDNS;
 see Troubleshooting.)
 
-## Pre-built appliance image (advanced, no SSH)
+## Pre-built appliance image (advanced, no SSH step)
 
-If you want a flash-and-go card with no SSH step, a pre-built
+If you want a flash-and-go card with no SSH install step, a pre-built
 `foodassistant-appliance-*-arm64.img.xz` is published to the
 [Releases page](https://github.com/Syracuse3DPrintingOrg/PantryRaider/releases).
-It bakes the provisioner into the image so it self-installs the full Pi Hosted
-stack on first boot. Flash it with balenaEtcher or `dd`.
+It installs the full Pi Hosted stack on its own the first time it starts.
+Flash it with balenaEtcher or `dd`.
 
-> **Limitations:** Raspberry Pi Imager 2.x disables the OS customization tab
-> (Wi-Fi, SSH, hostname) for third-party images, so with the pre-built image you
-> configure Wi-Fi manually (drop a `wpa_supplicant.conf` on the boot partition)
-> and create an empty `/boot/firmware/ssh` file to enable SSH. The pre-built
-> image always installs the full host stack; to choose Pi Remote or pick
-> add-ons, use the stock-OS + installer path above. The pre-built image takes
-> its timezone from whatever the OS is set to and auto-detects display/Stream
-> Deck.
+Raspberry Pi Imager 2.x turns off its OS customization settings (Wi-Fi, user,
+SSH) for third-party images like this one, so you make those settings in two
+files on the card before its first start. After flashing, remove the card and
+put it back in: it shows up on your computer as a drive named `bootfs`. If
+Windows offers to format another drive from the card, choose Cancel:
+formatting it would erase the card's system. Edit the files with a plain text
+editor, indent with spaces (never tabs), and keep the quotes shown. The card
+reads these files once, the first time it starts, so make your changes before
+you boot it. Leave `meta-data` as it is.
+
+> A `wpa_supplicant.conf` file on the card does nothing on this image. Set up
+> Wi-Fi in `network-config` as shown below.
+
+### Wi-Fi: `network-config`
+
+On Ethernet you can leave this file as it is. For Wi-Fi, add these lines to
+the end of `network-config`, with your own network name, password, and
+two-letter country code:
+
+```yaml
+network:
+  version: 2
+  wifis:
+    renderer: NetworkManager
+    wlan0:
+      dhcp4: true
+      regulatory-domain: "US"
+      access-points:
+        "Your Wi-Fi name":
+          password: "your Wi-Fi password"
+      optional: true
+```
+
+The country code decides which Wi-Fi channels the Pi may use, so set it to the
+country the Pi is in.
+
+### Login account and SSH: `user-data`
+
+The image comes with no login account. The kiosk display and the Stream Deck
+run as that account, so create one here if you use either of them, or if you
+want to sign in over SSH. Keep `#cloud-config` as the first line of
+`user-data` (the file is ignored without it) and add these lines below it:
+
+```yaml
+users:
+  - name: pi
+    groups: users,adm,dialout,audio,netdev,video,plugdev,cdrom,games,input,gpio,spi,i2c,render,sudo
+    shell: /bin/bash
+    sudo: ALL=(ALL) NOPASSWD:ALL
+    lock_passwd: false
+    passwd: "your password hash"
+    ssh_authorized_keys:
+      - ssh-ed25519 AAAA... you@your-computer
+enable_ssh: true
+ssh_pwauth: true
+```
+
+- `name` is the account name. Change `pi` to any lowercase name you like.
+- To sign in with a password, put a password hash in `passwd`, never the
+  password itself. On a Linux computer, run `openssl passwd -6`, type the
+  password twice, and paste the line it prints (it starts with `$6$`).
+- To sign in with an SSH key, replace the `ssh-ed25519 ...` line with the
+  contents of your public key file, for example `~/.ssh/id_ed25519.pub`
+  (`ssh-keygen` makes one). This works from any computer, so use a key if you
+  have no Linux computer to make a password hash.
+- Use a password, a key, or both. For a key only, delete the `lock_passwd` and
+  `passwd` lines and change `ssh_pwauth` to `false`. For a password only,
+  delete the `ssh_authorized_keys` line and the key line below it.
+- `enable_ssh: true` turns on SSH, and `ssh_pwauth: true` allows signing in
+  over SSH with the password. The `sudo` line lets the account run admin
+  commands, like the ones in Troubleshooting below, without typing a password.
+
+### Timezone and first start
+
+The appliance uses the timezone set in `foodassistant.config.env`, on the same
+drive: remove the `#` in front of the `TZ=` line and set your zone, for
+example `TZ=America/Chicago`. Without it, the appliance runs on UK time
+(`Europe/London`). That file also holds the other optional appliance settings.
+
+Put the card in the Pi, connect the network, and power on. The Pi restarts by
+itself early on, which is expected, then installs Docker and the containers.
+That takes several minutes the first time. When it is done, open
+`http://pr.local:9284/setup` and finish in the browser (Step 4 above).
+
+The pre-built image always installs the full host stack and detects a display
+and a Stream Deck on its own. To choose Pi Remote or pick add-ons, use the
+stock-OS and installer path above.
+
+### If a card keeps restarting
+
+A card flashed from an earlier release image can restart over and over on its
+first start and never finish setting up. To fix it without reflashing, put the
+card in another computer and open `cmdline.txt` on the `bootfs` drive. It holds
+a single line: delete everything from `systemd.run=` to the end of that line,
+keep the rest of the line as it is, save the file, and boot the Pi again.
+
+That card has not read `network-config` or `user-data` yet, so set them up as
+described above before you boot it. If the kiosk display or the Stream Deck
+still does not come up, sign in over SSH and re-run the installer (see
+Troubleshooting).
 
 ## Add-ons and settings
 
@@ -229,6 +321,9 @@ device (`systemctl status avahi-daemon`). Find the IP from your router.
 **The install seems stuck.** It's pulling Docker images: give it 5 to 10 minutes on
 a slow connection. The provisioner logs to
 `/var/log/foodassistant-firstboot.log` (`tail -f` it in another SSH session).
+
+**A pre-built card keeps restarting and never finishes.** See "If a card keeps
+restarting" under Pre-built appliance image, above.
 
 **The Stream Deck isn't detected (`No Stream Deck found` in the log).** Check
 the USB cable first: many USB-C and micro-USB cables are charge-only, so the

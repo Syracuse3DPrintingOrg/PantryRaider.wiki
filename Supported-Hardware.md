@@ -19,7 +19,7 @@ good experience.
 | Architecture | ARM64 (aarch64) or x86-64 | 64-bit only |
 | RAM | 2 GB | 4 GB |
 | Storage | 16 GB | 32 GB+ (Mealie recipe images add up) |
-| OS | 64-bit Linux with Docker + Compose v2 | Raspberry Pi OS Lite (64-bit) / Debian / Ubuntu Server |
+| OS | 64-bit Linux with Docker 24 or newer + Compose v2 | Raspberry Pi OS Lite (64-bit) / Debian / Ubuntu Server |
 | Network | Ethernet or Wi-Fi | Ethernet for the always-on box |
 
 **RAM guidance:** Pantry Raider + Grocy run comfortably in 2 GB. Adding **Mealie**
@@ -29,6 +29,13 @@ later on a bigger board). Local AI via **Ollama** is **not** recommended on low-
 use a cloud AI provider, or a machine with 16 GB+ if you want fully local inference. For
 the full per-board stack recommendations and the SD-card protections a Pi install
 applies, see [Pi reliability and memory tiers](https://github.com/Syracuse3DPrintingOrg/PantryRaider/blob/main/docs/hardware/pi-reliability.md).
+
+**Tested operating systems:** Raspberry Pi OS Bookworm and Trixie (64-bit),
+Debian 12 and 13, and Ubuntu 24.04.
+
+**Stream Deck and Bluetooth thermometer helpers:** these run directly on the host
+rather than in Docker, so they need Python 3.10 or newer on that machine. Every
+tested operating system above already ships a recent enough Python.
 
 ## Tested boards
 

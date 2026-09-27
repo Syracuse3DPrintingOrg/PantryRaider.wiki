@@ -111,10 +111,13 @@ installs, each under its own license.
 
 ## Services run alongside Pantry Raider
 
-Grocy, Mealie, Ollama, CUPS, Watchtower and cloudflared are installed and run
-from their own upstream images. Pantry Raider talks to them; it does not
-redistribute them, and each stays under its own license. The app's About and
-Credits page links to every one of them.
+Grocy, Mealie, Ollama, CUPS, Beszel, Watchtower and cloudflared are installed
+and run from their own upstream images. Pantry Raider talks to them; it does
+not redistribute them, and each stays under its own license. The app's About
+and Credits page links to the ones you work with directly, such as Grocy and
+Mealie. The Watchtower used on a server install is the maintained fork,
+[nicholas-fedor/watchtower](https://github.com/nicholas-fedor/watchtower)
+(Apache-2.0), not the archived containrrr/watchtower.
 
 ## Data sources
 

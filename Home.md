@@ -41,15 +41,15 @@ Licensed under [PolyForm Noncommercial 1.0](https://github.com/Syracuse3DPrintin
 
 What Pantry Raider adds on top:
 
-- **AI-powered photo import** -- photograph a pile of groceries and get them all queued for review at once, without typing anything
-- **Barcode scanning with LLM enrichment** -- scan barcodes via camera, USB scanner, or manual entry; [Open Food Facts](https://world.openfoodfacts.org) provides product data, and an optional LLM pass cleans up messy names and fills in gaps
-- **Stream Deck kiosk** -- a dedicated kitchen control surface with large buttons for the most common actions, auto-rotation support, and configurable text size; no phone required
-- **Home Assistant integration** -- a native HACS integration that pairs from the kitchen screen and exposes your food counts, timers, thermometer readings, printer status, and screen controls as entities, with notify entities and camera pop-up services; the older REST sensors and Lovelace dashboard still work as a manual alternative
-- **Bandit Cubs** -- small ESP32 kitchen displays you flash from your browser and pair to your server; they show expiring items, running timers, and probe temperatures, and keep their own firmware up to date over the air
-- **Fridge, freezer, and room sensors** -- Bluetooth temperature and humidity sensors, plus door sensors and stick-anywhere shelf buttons, with on-screen alarms when a fridge drifts warm or a door is left open
-- **Recipe suggestions from what you have** -- ranks your recipe library by how much of each recipe is already in stock; items expiring soon float to the top, and a step-by-step Cook wizard walks you to tonight's dish
-- **Label and document printing** -- print food and spice labels with a drag-and-drop label designer, or send a recipe to a regular printer
-- **Bluetooth kitchen thermometers** -- read meat and probe thermometers locally, with live temperatures and target alerts on the Timers page
+- **AI-powered photo import**: photograph a pile of groceries and get them all queued for review at once, without typing anything
+- **Barcode scanning with LLM enrichment**: scan barcodes via camera, USB scanner, or manual entry; [Open Food Facts](https://world.openfoodfacts.org) provides product data, and an optional LLM pass cleans up messy names and fills in gaps
+- **Stream Deck kiosk**: a dedicated kitchen control surface with large buttons for the most common actions, auto-rotation support, and configurable text size; no phone required
+- **Home Assistant integration**: a native HACS integration that pairs from the kitchen screen and exposes your food counts, timers, thermometer readings, printer status, and screen controls as entities, with notify entities and camera pop-up services; the older REST sensors and Lovelace dashboard still work as a manual alternative
+- **Bandit Cubs**: small ESP32 kitchen displays you flash from your browser; they listen to your kitchen's Bluetooth broadcast to show expiring items, running timers, and probe temperatures, and you update one by flashing it again
+- **Fridge, freezer, and room sensors**: Bluetooth temperature and humidity sensors, plus door sensors and stick-anywhere shelf buttons, with on-screen alarms when a fridge drifts warm or a door is left open
+- **Recipe suggestions from what you have**: ranks your recipe library by how much of each recipe is already in stock; items expiring soon float to the top, and a step-by-step Cook wizard walks you to tonight's dish
+- **Label and document printing**: print food and spice labels with a drag-and-drop label designer, or send a recipe to a regular printer
+- **Bluetooth kitchen thermometers**: read meat and probe thermometers locally, with live temperatures and target alerts on the Timers page
 
 **Try it:** there are two ways to look around before you install anything. [demo.pantryraider.app](https://demo.pantryraider.app) is a real, read-only Pantry Raider running in demo mode, so you can click through the app itself without setting anything up. There's also a self-contained [interactive demo](https://github.com/Syracuse3DPrintingOrg/PantryRaider/blob/main/docs/demo/index.html) (no backend, runs entirely in your browser) that walks through the inventory, scanning, recipe suggestions, cameras, the unit converter, and the Stream Deck; it's deployed to Cloudflare and redeploys on every push (see [`docs/demo/README.md`](https://github.com/Syracuse3DPrintingOrg/PantryRaider/blob/main/docs/demo/README.md)), and you can open `docs/demo/index.html` locally too.
 
@@ -125,7 +125,7 @@ Pick the path that matches where you're running it.
 
 ### Option 1 - Docker (server, NAS, Proxmox, TrueNAS, Unraid)
 
-Needs [Docker](https://docs.docker.com/get-docker/) with Compose v2. One command pulls the prebuilt image and starts Pantry Raider plus a bundled Grocy:
+Needs [Docker](https://docs.docker.com/get-docker/) 24 or newer with Compose v2 (check with `docker version` and `docker compose version`). One command pulls the prebuilt image and starts Pantry Raider plus a bundled Grocy:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/Syracuse3DPrintingOrg/PantryRaider/main/scripts/install.sh | bash
@@ -133,7 +133,17 @@ curl -fsSL https://raw.githubusercontent.com/Syracuse3DPrintingOrg/PantryRaider/
 
 Then open **http://YOUR-HOST:9284/setup** and follow the wizard: set a UI password (required by default), add an AI provider key if you want photo and receipt scanning, test, save. You don't need a Grocy key. The bundled Grocy is set up for you on first run: Pantry Raider signs itself in, creates its own key, and secures the Grocy admin account.
 
-Prefer to do it by hand? Grab [`docker-compose.prod.yml`](https://github.com/Syracuse3DPrintingOrg/PantryRaider/blob/main/docker-compose.prod.yml), save it as `docker-compose.yml`, and run `docker compose --profile with-grocy up -d`. The `with-grocy` profile is what starts the bundled inventory backend; leave it off only if you already run Grocy elsewhere.
+Prefer to do it by hand? In an empty folder, download the compose file and the small Grocy start-up script it uses, then start the stack:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/Syracuse3DPrintingOrg/PantryRaider/main/docker-compose.prod.yml -o docker-compose.yml
+mkdir -p docker/grocy-init
+curl -fsSL https://raw.githubusercontent.com/Syracuse3DPrintingOrg/PantryRaider/main/docker/grocy-init/10-repair-auth-class.sh -o docker/grocy-init/10-repair-auth-class.sh
+chmod 755 docker/grocy-init/10-repair-auth-class.sh
+docker compose --profile with-grocy up -d
+```
+
+The start-up script must be executable (`chmod 755`), or Grocy skips it. The `with-grocy` profile is what starts the bundled inventory backend; leave it off only if you already run Grocy elsewhere.
 
 **Bundled extras** are opt-in via profiles - add any you want to the `up` command:
 
@@ -141,7 +151,7 @@ Prefer to do it by hand? Grab [`docker-compose.prod.yml`](https://github.com/Syr
 |---|---|---|
 | `with-grocy` | Grocy at `:9383` | Inventory backend (started by default in the install script) |
 | `with-mealie` | Mealie at `:9285` | Optional, for people who already use Mealie; recipes, meal plan, and shopping are built in |
-| `with-ollama` | Ollama at `:11434` | Fully local AI - then `docker exec foodassistant-ollama ollama pull llava:7b` |
+| `with-ollama` | Ollama at `:11434`, on this machine only | Fully local AI: then `docker exec foodassistant-ollama ollama pull llava:7b`. Other computers cannot reach it unless you publish the port (see [platforms](Platforms#pinned-backend-versions-and-ports)) |
 
 ```bash
 docker compose --profile with-grocy --profile with-mealie --profile with-ollama up -d
@@ -237,21 +247,32 @@ docker compose pull
 docker compose up -d
 ```
 
-> The GHCR package must be **Public**, or the pull fails with `Head "https://ghcr.io/v2/.../manifests/latest": unauthorized` and nothing (including Watchtower auto-updates) can pull the image. After the publish workflow pushes the image for the first time the package defaults to private; make it public once under the org or user Packages page (foodassistant, Package settings, Danger Zone, Change visibility, Public). If you must keep it private, run `docker login ghcr.io` with a token that has `read:packages` on each host before pulling.
-
-Pin a specific version instead of latest by setting `PANTRYRAIDER_TAG=0.18.101` in `.env`. The older name `FOODASSISTANT_TAG` still works, so an existing `.env` keeps doing what it always did. Published tags carry no leading `v`: use the plain release number (`0.18.101`) to freeze one build, or the minor line (`0.18`) to keep picking up patch releases.
+Pin a specific version instead of latest by setting `PANTRYRAIDER_TAG=0.19.6` in `.env`. The older name `FOODASSISTANT_TAG` still works, so an existing `.env` keeps doing what it always did. Published tags carry no leading `v`: use the plain release number (`0.19.6`) to freeze one build, or the minor line (`0.19`) to keep picking up patch releases.
 
 > **Going back a version is not just pulling an older image.** Settings and database changes only move forward, so an older build can find data it does not understand. If you need to return to an earlier version, restore the backup you took on that version at the same time as you pin the tag. Take a backup before every update and this stays a two-minute job.
 
-**Automatic updates (server):** the prod compose runs Watchtower, which checks for a new Pantry Raider image and recreates the service container when one is published. This is **on by default** so a server install stays current without intervention, and updated Python dependencies come along for free because they are baked into the image. It only touches the Pantry Raider container (the others stay on their pinned versions) and polls daily (override with `WATCHTOWER_POLL_INTERVAL` seconds in `.env`).
+**Automatic updates (server):** the prod compose runs Watchtower (the maintained [`ghcr.io/nicholas-fedor/watchtower`](https://github.com/nicholas-fedor/watchtower)), which checks for a new Pantry Raider image and recreates the app container when one is published. This is **on by default** so a server install stays current without intervention, and updated Python dependencies come along for free because they are baked into the image. It polls daily (override with `WATCHTOWER_POLL_INTERVAL` seconds in `.env`). Server installs need Docker 24 or newer with Compose v2.
+
+The bundled updater only manages Pantry Raider's own app container. Grocy, Mealie, Ollama and the rest stay on their pinned versions, and if you already run your own Watchtower on the same machine, the two leave each other alone.
 
 To turn auto-updates off, stop the one service or pin to a fixed version:
 
 ```bash
 docker compose stop watchtower        # disable auto-updates
 # or pin a version in .env so no newer image is ever picked up:
-# PANTRYRAIDER_TAG=0.18.101
+# PANTRYRAIDER_TAG=0.19.6
 ```
+
+**One-time step for existing server installs.** Compose files downloaded before this release use the original Watchtower image, which does not work with Docker 29, so a server on Docker 29 never updates itself. Replace the compose file once to switch to the maintained updater. The new file also moves the bundled Mealie to a newer version, and Mealie upgrades its database on first start with no way back, so take a backup first. In the folder with `docker-compose.yml` (`foodassistant` if you used the one-command installer), run the commands below, giving `stop` and `up` the same `--profile` flags you started the stack with. Without them, `stop` leaves Grocy and Mealie running while their folders are copied.
+
+```bash
+docker compose --profile with-grocy stop   # use the same --profile flags you started with
+sudo tar -czf pantryraider-before-update.tar.gz data grocy mealie   # leave out mealie if you do not run it
+curl -fsSL https://raw.githubusercontent.com/Syracuse3DPrintingOrg/PantryRaider/main/docker-compose.prod.yml -o docker-compose.yml
+docker compose --profile with-grocy up -d   # use the same --profile flags you started with
+```
+
+Your `.env` and data are kept, and everything starts again on the new file. Keep the backup until everything works on the new version. If you edited your compose file by hand, change only the watchtower `image:` line to `ghcr.io/nicholas-fedor/watchtower:1.22.3` instead. The new file also scopes the updater to Pantry Raider with a `com.centurylinklabs.watchtower.scope=foodassistant` label on the app and on the updater, plus `WATCHTOWER_SCOPE=foodassistant` on the updater; if you copy those over, add them to both containers together, or updates stop.
 
 Watchtower needs the Docker socket, which is host-root-equivalent access; that is the tradeoff for hands-off updates on a server with no host bridge. To keep that access narrow, Watchtower sits on its own private network shared only with Pantry Raider, so nothing else in the stack (Grocy, Mealie, Ollama, CUPS, Beszel) can reach it. The daily check runs on Watchtower's own schedule and is separate from the update switches in Settings, which control the app's own update notice.
 
@@ -268,23 +289,28 @@ docker compose up -d --build service
 
 ### Upgrading pinned images
 
-The bundled backends (Grocy, Mealie, Ollama) are pinned to specific versions in the compose files rather than `:latest`, so an unattended `docker compose pull` can't silently move you onto a breaking release. Current pins:
+Every bundled service other than Pantry Raider itself (Grocy, Mealie, Ollama, the updater, Beszel and CUPS) is pinned to a specific version in the compose files rather than `:latest`, so an unattended `docker compose pull` can't silently move you onto a breaking release. Current pins:
 
-| Service | Image | Tag |
-|---------|-------|-----|
-| Grocy   | `lscr.io/linuxserver/grocy` | `4.6.0` |
-| Mealie  | `ghcr.io/mealie-recipes/mealie` | `v3.19.2` |
-| Ollama  | `ollama/ollama` | `0.30.8` |
+| Service | Image | Tag | Notes |
+|---------|-------|-----|-------|
+| Grocy   | `lscr.io/linuxserver/grocy` | `4.6.0` | See the Grocy note below before bumping |
+| Mealie  | `ghcr.io/mealie-recipes/mealie` | `v3.28.0` | Upgrades its database on first start |
+| Ollama  | `ollama/ollama` | `0.34.4` | Answers only on this machine |
+| Updater (server only) | `ghcr.io/nicholas-fedor/watchtower` | `1.22.3` | Moves when you download the current `docker-compose.prod.yml` |
+| Beszel hub and agent | `henrygd/beszel`, `henrygd/beszel-agent` | `0.20.0` | Always use the same tag for both; the hub's data upgrades in place |
+| CUPS    | `olbat/cupsd` | pinned by digest | The digest of a dated tag; refresh it every few months |
 
-To move a backend to a newer version, **back up first** (`./scripts/backup.sh` plus the relevant `./grocy` / `./mealie` data dir), then bump the tag in `docker-compose.yml` (or `docker-compose.prod.yml`) and recreate just that service:
+To move a backend to a newer version, **back up first**, then bump the tag in `docker-compose.yml` (or `docker-compose.prod.yml`) and recreate just that service:
 
 ```bash
 docker compose up -d grocy   # or mealie / ollama
 ```
 
-Check each project's release notes before a major bump - Mealie in particular has had breaking schema migrations between major versions. Pantry Raider's own image is versioned separately via `PANTRYRAIDER_TAG` (see above).
+**Back up before you bump Grocy or Mealie, and keep the backup.** Both upgrade their database the first time the new version starts, and neither can go back to an older version on the same data: Mealie runs its database migrations forward only, and Grocy 4.7 migrates its database and changes the `AUTH_CLASS` line in `config.php`. So before you bump either one, copy its data folder (`./grocy`, `./mealie`) somewhere safe, or run `./scripts/backup.sh` if you work from a clone of this repository. Keep that copy until the new version has been working for a while. To return to an older tag, stop the service, put the backed-up folder back, and only then start the older version.
 
-**Grocy in particular:** a Grocy release can rename a class that its saved `config.php` points at. Grocy 4.7.0 did exactly that (`AUTH_CLASS` moved to `Grocy\Middleware\Auth\DefaultAuthMiddleware`), and a `config.php` written by an older Grocy makes every API call answer with an error page, so the inventory stops loading. The compose files therefore mount a small start-up script into the Grocy container (`docker/grocy-init`) that fixes that line on its own, backup first. Before bumping the Grocy pin, compare the new version's `config-dist.php` against yours, and only bump in a release that carries that script. If Grocy moved and the inventory stopped loading, see [Grocy updated and inventory stopped loading](Platforms#grocy-updated-and-inventory-stopped-loading).
+Check each project's release notes before a major bump; Mealie in particular has had breaking schema migrations between major versions. Pantry Raider's own image is versioned separately via `PANTRYRAIDER_TAG` (see above).
+
+**Grocy in particular:** a Grocy release can rename a class that its saved `config.php` points at. Grocy 4.7.0 did exactly that (`AUTH_CLASS` moved to `Grocy\Middleware\Auth\DefaultAuthMiddleware`), and a `config.php` written by an older Grocy makes every API call answer with an error page, so the inventory stops loading. The compose files therefore mount a small start-up script into the Grocy container (`docker/grocy-init`) that fixes that line on its own when Grocy starts, backing up `config.php` first. The one-command installer downloads the script for you; with a by-hand install it runs only if you downloaded it and made it executable (see Option 1 above). Before bumping the Grocy pin, compare the new version's `config-dist.php` against yours, and only bump in a release that carries that script. If Grocy moved and the inventory stopped loading, see [Grocy updated and inventory stopped loading](Platforms#grocy-updated-and-inventory-stopped-loading).
 
 ### Dependencies
 
@@ -355,3 +381,5 @@ headed, see the [roadmap](https://github.com/Syracuse3DPrintingOrg/PantryRaider/
 ## License
 
 [PolyForm Noncommercial 1.0](https://github.com/Syracuse3DPrintingOrg/PantryRaider/blob/main/LICENSE) - free for personal, hobby, educational, and non-commercial use. Contact for commercial licensing.
+
+The Bandit Cub firmware under [`esphome/`](https://github.com/Syracuse3DPrintingOrg/PantryRaider/blob/main/esphome) is the exception: it is built with ESPHome and licensed under GPL-3.0-or-later. See [esphome/NOTICE.md](https://github.com/Syracuse3DPrintingOrg/PantryRaider/blob/main/esphome/NOTICE.md) for what that means.

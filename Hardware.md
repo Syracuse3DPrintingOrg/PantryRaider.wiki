@@ -36,7 +36,7 @@ Officially supported / tested:
 
 Should work / community:
 
-- Other aarch64 boards running 64-bit Debian or Ubuntu with Docker and Compose v2.
+- Other aarch64 boards running 64-bit Debian or Ubuntu with Docker 24 or newer and Compose v2.
 
 Not adequate for the full stack: Raspberry Pi 3B+ (1 GB) and Pi Zero 2 W
 (512 MB). A Pi Zero or Pi 3 can still serve as a thin **Pi Remote** control
