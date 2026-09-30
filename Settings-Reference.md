@@ -26,6 +26,8 @@ when the lists there change. The three sources are:
   between devices. Each device keeps its own value.
 - **Satellite-only** means the setting only applies on a Pi Remote (it configures
   the link to the main server) and is not used on the other modes.
+- **Not synced** means a Pi Remote never receives the value from its main
+  server, because it reaches that service through the server instead.
 - **Secret** marks a setting that holds a credential and is redacted from
   backups by default.
 
@@ -109,12 +111,14 @@ that matters. What they do (and exactly what is and is not shared) is on
 
 ## Grocy (inventory backend)
 
-A satellite talks to the server's Grocy directly, so it inherits these.
+A satellite reaches the server's Grocy through the server, which adds its own
+API key on the way, so the satellite inherits the addresses but never receives
+the key.
 
 | Setting | Secret | Server | Pi Hosted | Pi Remote |
 | --- | --- | --- | --- | --- |
 | `grocy_base_url` | | Editable | Editable | Inherited (read-only) |
-| `grocy_api_key` | Secret | Editable | Editable | Inherited (read-only) |
+| `grocy_api_key` | Secret | Editable | Editable | Not synced |
 | `grocy_public_url` | | Editable | Editable | Inherited (read-only) |
 | `grocy_admin_password` | Secret | Generated on first run | Generated on first run | Not present |
 
@@ -132,14 +136,20 @@ these settings only matter if you connect a Mealie you already use.
 | Setting | Secret | Server | Pi Hosted | Pi Remote |
 | --- | --- | --- | --- | --- |
 | `mealie_base_url` | | Editable | Editable | Inherited (read-only) |
-| `mealie_api_key` | Secret | Editable | Editable | Inherited (read-only) |
+| `mealie_api_key` | Secret | Editable | Editable | Not synced |
 | `mealie_public_url` | | Editable | Editable | Inherited (read-only) |
+| `mealie_connected` | | Worked out from the address and key | Worked out from the address and key | Inherited (read-only) |
 | `mealie_admin_password` | Secret | Generated on first run | Generated on first run | Not present |
 
 If you run a Mealie and it still answers to its stock sign-in, Pantry Raider
 can connect itself to it: it creates its own API token, secures the account
 with a generated password (stored in `mealie_admin_password`, revealed from
 the Recipes pane), and adds a Groceries shopping list.
+
+A satellite reaches Mealie through its main server too, so it no longer
+receives `mealie_api_key`. It inherits `mealie_connected` instead, which only
+says whether the server has Mealie connected. A satellite that was set up
+before this change keeps the keys it already holds, and never needs them.
 
 ## Recipe sources and suggestion tuning
 
@@ -178,6 +188,13 @@ shares one look.
 | `nav_hidden` | | Editable | Editable | Device-local |
 | `custom_nav_tabs` | | Editable | Editable | Device-local |
 | `nav_parents` | | Editable | Editable | Device-local |
+| `nav_blocked_notified` | | Not shown (bookkeeping) | Not shown (bookkeeping) | Not shown (bookkeeping) |
+
+A custom tab's address must be a web address (`http://` or `https://`) or a
+page in the app. A saved tab with any other address is hidden and shown in
+Settings, Navigation with a badge so it can be fixed. `nav_blocked_notified`
+remembers which hidden tabs have already been reported in the Review inbox,
+so each one is reported once.
 
 ## Theme and interface
 
@@ -479,6 +496,7 @@ password, TOTP secret, and API keys are never synced.
 | `local_totp_recovery` | Secret | Editable | Editable | Device-local |
 | `api_key` | Secret | Editable | Editable | Device-local |
 | `extra_api_keys` | Secret | Editable | Editable | Device-local |
+| `proxy_path_policy` | | Not shown (config/env) | Not shown (config/env) | Not applicable |
 | `secret_key` | Secret | Auto-generated | Auto-generated | Auto-generated |
 | `local_device_pairing_enabled` | | Editable | Editable | Not applicable |
 
@@ -505,6 +523,14 @@ to a Forager account's 2FA). The secret and the hashed recovery codes are
 device-local secrets, never shown back to the browser and redacted from the
 support bundle; `totp_secret` is the earlier single-secret form, still honoured
 so an install that turned 2FA on before this feature keeps working.
+
+`proxy_path_policy` decides what the main server does when a satellite asks it
+to pass along a Grocy or Mealie request that no Pantry Raider release makes.
+`report` (the default) passes it along and lists it at `/admin/proxy-paths`;
+`enforce` refuses it. Requests that reach Grocy or Mealie accounts, API keys,
+sessions, files or admin settings are refused either way. Set it in
+`settings.json` or with the `PROXY_PATH_POLICY` environment variable. It does
+nothing on a satellite, which passes nothing along.
 
 ## Backups (rclone and USB drive)
 
