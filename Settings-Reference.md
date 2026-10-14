@@ -196,7 +196,7 @@ shares one look.
 
 A custom tab's address must be a web address (`http://` or `https://`) or a
 page in the app. A saved tab with any other address is hidden and shown in
-Settings, Navigation with a badge so it can be fixed. `nav_blocked_notified`
+the Navigation tabs in Settings, Appearance with a badge so it can be fixed. `nav_blocked_notified`
 remembers which hidden tabs have already been reported in the Review inbox,
 so each one is reported once.
 

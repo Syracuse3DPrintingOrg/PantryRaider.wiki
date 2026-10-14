@@ -61,6 +61,26 @@ Open a pull request against `main` with a short description of the change and a
 note on how you tested it. The patch version bumps automatically through the git
 hook, so you do not need to change it in your PR.
 
+## Contribution Terms
+
+Pantry Raider is released under the PolyForm Noncommercial License, and the
+project owner may also offer it under other terms, for example a commercial
+licence. So that every contribution can go wherever the project goes, these
+terms apply to anything you submit (code, documentation, artwork, translations,
+or anything else) through a pull request, a patch, or an issue:
+
+- You keep the copyright in your contribution.
+- You grant Dan Marafino, the project owner, a perpetual, worldwide,
+  non-exclusive, royalty-free, irrevocable licence to use, copy, modify,
+  distribute, sublicense, and relicense your contribution, under the project's
+  current licence or any other terms, including commercial ones.
+- You confirm that the contribution is your own work, or that you otherwise
+  have the right to submit it under these terms, and that doing so does not
+  break any agreement you have with an employer or anyone else.
+
+Opening a pull request means you agree to these terms. The pull request
+template has a checkbox to confirm it.
+
 ## Code of Conduct
 
 This project follows a [Code of Conduct](Code-of-Conduct). By participating you

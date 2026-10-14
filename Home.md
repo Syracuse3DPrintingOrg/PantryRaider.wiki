@@ -1,7 +1,7 @@
 # Pantry Raider
 
 > [!IMPORTANT]
-> **Public beta (0.19).** The kitchen side has been in daily use for months.
+> **Public beta (0.21).** The kitchen side has been in daily use for months.
 > The parts that face other people, the Forager companion, remote access, and
 > the Bandit Cub displays, are younger, so this goes out as a beta because that
 > is what it is. Expect rough edges and occasional breaking changes; back up
@@ -16,7 +16,7 @@ internet are spelled out in the [privacy policy](https://docs.pantryraider.app/p
 
 A self-hosted food tracker that helps you manage what's in your fridge, reduce waste, and plan meals. Built to run entirely on your own hardware with no cloud dependency required.
 
-Licensed under [PolyForm Noncommercial 1.0](https://github.com/Syracuse3DPrintingOrg/PantryRaider/blob/main/LICENSE) - free for personal, educational, and non-commercial use.
+Pantry Raider is source-available under the [PolyForm Noncommercial License 1.0.0](https://github.com/Syracuse3DPrintingOrg/PantryRaider/blob/main/LICENSE): free for personal, educational, and non-commercial use.
 
 > **Arrived here from HACS?** This repository also ships the Pantry Raider
 > **Home Assistant integration**. The integration is a companion, not the app:
@@ -81,13 +81,13 @@ All AI features are optional. You can run Pantry Raider without any AI provider 
 - **Unit converter and kitchen guide**: a Convert page with a measurement cheat sheet, a calculator, and your own saved conversions, plus a Kitchen Guide reference page, grouped together under Kitchen Guide
 - **Meal planning and shopping lists**: built in, with a week view, a shopping list with check-off kept in Grocy next to your inventory, and inventory-aware recipe suggestions; an existing [Mealie](https://mealie.io) can be connected and copied over
 - **Custom storage locations**: add buckets beyond the four built-ins (Wine Cellar, Garage Fridge, etc.) from the setup wizard
-- **Two-level navigation, fully customizable**: a short top menu of areas (Glance, Inventory, Manage, Review, Cook, Shopping, Kitchen Guide, Time & Temp, Home Hub) with each area's sub-pages as full-width tabs in the header; reorder or hide pages, add your own entries (label, icon, and a local or external URL), and regroup pages under different parents, all from Settings > Personalization > Appearance; navigation layout is per-device so each kiosk can arrange its own menu
+- **Two-level navigation, fully customizable**: a short top menu of areas (Glance, Inventory, Manage, Review, Cook, Shopping, Kitchen Guide, Time & Temp, Home Hub) with each area's sub-pages as full-width tabs in the header; reorder or hide pages, add your own entries (label, icon, and a local or external URL), and regroup pages under different parents, all from Settings > Appearance; navigation layout is per-device so each kiosk can arrange its own menu
 - **Glance home screen**: the app opens on an at-a-glance home that builds itself from your navigation, big buttons to your main pages plus live-count pills for items to review, on-screen alerts, and food expiring this week; prefer a hand-arranged launcher? Switch the home style to the custom Start Page grid in Settings
 - **Camera feeds**: configure network cameras (from Home Assistant, by IP with brand templates, or by hand) and view them on an on-screen Camera page; a connected Stream Deck can show a camera snapshot on a key or splash it across the whole deck
 - **Home Assistant integration**: a native HACS integration that discovers your install, pairs from the kitchen screen, and exposes food counts, timers, thermometer probes, printer status, and screen controls as entities, with notify entities and camera pop-up services for on-screen messages; the original REST sensors, notification automations, and Lovelace dashboard remain as a manual alternative, and Stream Deck keys can toggle HA entities, run media_player transport controls, and discover cameras (the HA URL/token are stored once on the main server and shared with satellites)
 - **Stream Deck kiosk**: kitchen control surface with large-text buttons, auto-rotation, and a drag-and-drop key editor; build your own custom keys (HA actions, timers, weather, cameras, media, macros) in a library and drop them onto the grid; a scan-mode key flips the barcode scanner between adding to inventory, consuming stock, adding to the shopping list, and running a read-only pantry audit
 - **UI scale setting**: adjustable zoom for small screens or kitchen monitors
-- **Themes**: built-in themes including Solarized, Midnight, and Forest, plus a custom theme builder to pick your own palette in Settings > Personalization > Appearance; Stream Deck key colours follow the theme with readable label contrast
+- **Themes**: built-in themes including Solarized, Midnight, and Forest, plus a custom theme builder to pick your own palette in Settings > Appearance; Stream Deck key colours follow the theme with readable label contrast
 - **Small-screen kiosk**: on a phone or narrow panel the top-level menu tucks into the menu button, which lists every area with larger touch targets and a single-column layout; on a Pi with a display attached, kiosk mode auto-enables
 - **Web setup wizard**: configure everything at `/setup` with live connection tests; no config file editing required
 - **Two-factor authentication**: optional TOTP (app-based 2FA) on top of password login; works offline with any authenticator app
@@ -117,7 +117,7 @@ When AI is enabled you have four choices:
 | [OpenAI](https://platform.openai.com/) | API key, usage billed per token | No |
 | [Anthropic](https://console.anthropic.com/) | API key, usage billed per token | No |
 
-The default cloud model is Gemini 2.5 Flash, which is fast and has a generous free tier. For a fully local setup with no external dependencies, use Ollama for both vision and text. Photo analysis quality is lower than cloud models but functional for most food items.
+The default cloud model is Gemini 3.8 Flash, which is fast and has a generous free tier. For a fully local setup with no external dependencies, use Ollama for both vision and text. Photo analysis quality is lower than cloud models but functional for most food items.
 
 ## Install
 
@@ -133,7 +133,7 @@ curl -fsSL https://raw.githubusercontent.com/Syracuse3DPrintingOrg/PantryRaider/
 
 Then open **http://YOUR-HOST:9284/setup** and follow the wizard: set a UI password (required by default), add an AI provider key if you want photo and receipt scanning, test, save. You don't need a Grocy key. The bundled Grocy is set up for you on first run: Pantry Raider signs itself in, creates its own key, and secures the Grocy admin account.
 
-Opening the wizard from outside your home network, for example through a reverse proxy or a tunnel, first asks for the kitchen's setup code. It is in the container log: run `docker logs foodassistant-service` (or the name of your Pantry Raider container) and look for the line that begins `Pantry Raider setup code`. The code works once, within 24 hours. Signing in from outside your home network also needs two-factor, so turn it on in Settings, Security once the wizard is done.
+Opening the wizard from outside your home network, for example through a reverse proxy or a tunnel, first asks for the kitchen's setup code. It is in the container log, on the newest line that begins `Pantry Raider setup code`: run `sudo docker logs foodassistant-service 2>&1 | grep "setup code"`. The code works once, within 24 hours. Signing in from outside your home network also needs two-factor, so turn it on in Settings, Security once the wizard is done.
 
 The compose file publishes the app on IPv4 only (`0.0.0.0:9284:8000`). Docker would otherwise hand an IPv6 visitor to the app through its own network gateway, where it would look like a device on your home network.
 
@@ -220,11 +220,15 @@ Download a zip of Pantry Raider's data at **Settings > Backups & Updates > Downl
 
 To restore that backup, use **Settings > Backups & Updates > Restore** to rebuild the app's data (settings, database, staples) from a backup zip. Your current data is copied aside first, and a redacted backup keeps your existing API keys in place.
 
-For a full backup including Grocy and Mealie data, run on the host:
+That zip does not hold your inventory or shopping list, which live in Grocy, or recipes kept in Mealie. For a full backup on a Docker Compose server, stop the stack and copy its data folders. In the folder with your compose file:
 
 ```bash
-./scripts/backup.sh /path/to/backup-destination
+docker compose --profile with-grocy stop
+sudo tar czf pantryraider-full-backup.tar.gz data grocy
+docker compose --profile with-grocy start
 ```
+
+Give `stop` and `start` the same profiles you start the stack with, and add `mealie` to the `tar` line if you use it. To restore, stop the stack, unpack the file in the same folder with `sudo tar xzf pantryraider-full-backup.tar.gz`, and start it again. If you have a clone of this repository, running `/path/to/clone/scripts/backup.sh /path/to/backup-destination` from the folder with your compose file does the same, and `scripts/restore.sh` puts such a backup back. Both find the data folders your compose file actually uses (`data`, `grocy` and `mealie`, or `service/data`, `grocy/config` and `mealie/data` in a clone), and stop with an error instead of saving an empty backup when there is nothing to save.
 
 On a Pi appliance, a full Grocy and Mealie snapshot restore runs via the host bridge from a device path or an rclone remote (this is separate from the in-app app-data restore above).
 
@@ -244,6 +248,9 @@ For a **standalone** install, see [homeassistant/README.md](https://github.com/S
 
 ## Updating
 
+> [!NOTE]
+> **Set up a server with install.sh before 0.21? Run `sudo foodassistant-update` once.** That one run sets up signed updates on the server. After it, the server keeps itself up to date and Update now in Settings, Backups & Updates works there too.
+
 **Docker (prebuilt image):** pull the latest image and recreate the container. Your data and settings persist in the `./data` volume. `latest` is always the newest signed release: it moves only when a release is published and signed with the Pantry Raider release key, never between releases.
 
 ```bash
@@ -251,9 +258,9 @@ docker compose pull
 docker compose up -d
 ```
 
-Pin a specific version instead of latest by setting `PANTRYRAIDER_TAG=0.19.6` in `.env`. The older name `FOODASSISTANT_TAG` still works, so an existing `.env` keeps doing what it always did. Published tags carry no leading `v`: use the plain release number (`0.19.6`) to freeze one build, or the minor line (`0.19`) to keep picking up patch releases.
+Pin a specific version instead of latest by setting `PANTRYRAIDER_TAG=0.21.0` in `.env` (use the version you run now, shown in Settings, Backups & Updates; a lower number moves the server back to an older release). The older name `FOODASSISTANT_TAG` still works, so an existing `.env` keeps doing what it always did. Published tags carry no leading `v`: use the plain release number (`0.21.0`) to freeze one build, or the minor line (`0.21`) to keep picking up patch releases.
 
-> **Going back a version is not just pulling an older image.** Settings and database changes only move forward, so an older build can find data it does not understand. If you need to return to an earlier version, restore the backup you took on that version at the same time as you pin the tag. Take a backup before every update and this stays a two-minute job.
+> **Going back a version is not just pulling an older image.** Settings and database changes only move forward, so an older build can find data it does not understand. If you need to return to an earlier version, restore the backup you took on that version at the same time as you pin the tag. Take a backup before every update and this stays a two-minute job. On a Raspberry Pi or an install.sh server, see [Going back to an earlier version](Platforms#going-back-to-an-earlier-version).
 
 **Automatic updates (server):** the prod compose runs Watchtower (the maintained [`ghcr.io/nicholas-fedor/watchtower`](https://github.com/nicholas-fedor/watchtower)), which checks for a new Pantry Raider image and recreates the app container when one is published. This is **on by default** so a server install stays current without intervention, and updated Python dependencies come along for free because they are baked into the image. It polls daily (override with `WATCHTOWER_POLL_INTERVAL` seconds in `.env`). Server installs need Docker 24 or newer with Compose v2.
 
@@ -264,7 +271,7 @@ To turn auto-updates off, stop the one service or pin to a fixed version:
 ```bash
 docker compose stop watchtower        # disable auto-updates
 # or pin a version in .env so no newer image is ever picked up:
-# PANTRYRAIDER_TAG=0.19.6
+# PANTRYRAIDER_TAG=0.21.0   (the version you run now; a lower number moves back)
 ```
 
 **One-time step for existing server installs.** Compose files downloaded before this release use the original Watchtower image, which does not work with Docker 29, so a server on Docker 29 never updates itself. Replace the compose file once to switch to the maintained updater. The new file also moves the bundled Mealie to a newer version, and Mealie upgrades its database on first start with no way back, so take a backup first. In the folder with `docker-compose.yml` (`foodassistant` if you used the one-command installer), run the commands below, giving `stop` and `up` the same `--profile` flags you started the stack with. Without them, `stop` leaves Grocy and Mealie running while their folders are copied.
@@ -385,6 +392,6 @@ headed, see the [roadmap](https://github.com/Syracuse3DPrintingOrg/PantryRaider/
 
 ## License
 
-[PolyForm Noncommercial 1.0](https://github.com/Syracuse3DPrintingOrg/PantryRaider/blob/main/LICENSE) - free for personal, hobby, educational, and non-commercial use. Contact for commercial licensing.
+Pantry Raider is source-available, not open source. It is licensed under the [PolyForm Noncommercial License 1.0.0](https://github.com/Syracuse3DPrintingOrg/PantryRaider/blob/main/LICENSE), which lets you use, change, and share it for personal, hobby, educational, and other non-commercial purposes. For commercial use, email support@pantryraider.app about a separate licence.
 
 The Bandit Cub firmware under [`esphome/`](https://github.com/Syracuse3DPrintingOrg/PantryRaider/blob/main/esphome) is the exception: it is built with ESPHome and licensed under GPL-3.0-or-later. See [esphome/NOTICE.md](https://github.com/Syracuse3DPrintingOrg/PantryRaider/blob/main/esphome/NOTICE.md) for what that means.

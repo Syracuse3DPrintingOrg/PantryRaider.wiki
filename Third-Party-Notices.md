@@ -46,12 +46,14 @@ The build pulls these in; none of them are stored in this repository.
 
 | Component | License | Files |
 |---|---|---|
-| Zebra ZPL label printer description, following the ZPL label driver in [CUPS](https://openprinting.github.io/cups/) and [cups-filters](https://github.com/OpenPrinting/cups-filters) | GPL-2.0 | `docker/cups/zebra-zpl.ppd` |
+| Zebra ZPL label printer description, following the ZPL label driver in [CUPS](https://openprinting.github.io/cups/) and [cups-filters](https://github.com/OpenPrinting/cups-filters) | GPL-2.0 (full text in `docker/cups/COPYING`) | `docker/cups/zebra-zpl.ppd` |
 
-The optional print container fetches this file at start and hands it to CUPS
-when you add a Zebra label queue. It carries the same option keywords as the
-upstream ZPL driver and drives that project's `rastertolabel` filter, so it
-stays under cups-filters' terms and not under Pantry Raider's own license. It
+The file ships inside the app image and is handed to CUPS when you add a Zebra
+label queue. The image keeps the GNU General Public License, version 2, next to
+it as `/usr/share/ppd/foodassistant/COPYING`. The file carries the same option
+keywords as the upstream ZPL driver and drives that project's `rastertolabel`
+filter, so it stays under cups-filters' terms and not under Pantry Raider's own
+license. It
 is a printer description, read by CUPS at print time; nothing in the app links
 against it.
 

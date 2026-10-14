@@ -60,7 +60,7 @@ channel work a little differently in each mode:
   Watchtower you already run alone. On a server, the channel and the switch in
   Settings cover the Pi Remotes connected to it and the update notice; they do
   not steer Watchtower. To stay on a release line, set `PANTRYRAIDER_TAG` (for
-  example `0.19`) in `.env`. To stop automatic installs, run
+  example `0.21`) in `.env`. To stop automatic installs, run
   `docker compose stop watchtower`.
 - A `pi_hosted` appliance applies updates through the host-bridge over-the-air
   helper when the switch is on, and the in-app update control on its Settings
@@ -73,6 +73,43 @@ Server installs need Docker 24 or newer with Compose v2. A server set up
 before the updater changed keeps its old compose file, and with it an updater
 that does not work with Docker 29, until you replace the file; the one-time step
 is in the README under Updating.
+
+### Going back to an earlier version
+
+A Raspberry Pi, or a server set up with `install.sh`, never moves back to an
+older release on its own. To return to one on purpose, pin the version you
+want. You need a root shell on the device (a keyboard and screen, or ssh), and
+the device has to be on the Releases only update channel in Settings, Backups &
+Updates, because the pin is ignored on Every change.
+
+1. Take a backup in Settings, Backups & Updates first.
+2. Write the version you want into the pin file and run the updater:
+
+   ```bash
+   echo 0.21.0 | sudo tee /etc/foodassistant/pinned-version
+   sudo foodassistant-update
+   ```
+
+   The updater checks that release against the Pantry Raider release key like
+   any other update, then installs it. It stays on that version while the
+   file is there. Releases from 0.21.0 on carry that signature; a pin to an
+   older release is refused and the device stays on the version it runs, which
+   the update log and Settings, Backups & Updates explain.
+
+3. Restore the backup you took while that version was running, in Settings,
+   Backups & Updates. Settings and database changes only move forward, so an
+   older release can find data from a newer one that it does not understand.
+
+To follow new releases again, remove the pin and update:
+
+```bash
+sudo rm -f /etc/foodassistant/pinned-version
+sudo foodassistant-update
+```
+
+A Docker Compose or Unraid server goes back by setting `PANTRYRAIDER_TAG` to
+the older version, with the same backup restore afterwards; see the README
+under Updating.
 
 ## Hosting the server stack
 
@@ -261,10 +298,20 @@ location / {
 
 Add both lines whenever nginx runs on the same machine. Left on its defaults
 (no `X-Forwarded-For`, and the name rewritten to `127.0.0.1`), nginx hides
-where a visitor came from: the kitchen recognizes a browser behind it once the
-browser has opened a page, treats it as outside and shows an item with these
-two lines in the Review inbox, but the first page a visitor opens, and anything
-that is not a browser, can look like a program on this machine.
+where a visitor came from, and since nginx 1.30 what it passes on is exactly
+what a program on the same machine sends. The kitchen recognizes a browser
+behind it once the browser has opened a page, treats it as outside and shows an
+item with these two lines in the Review inbox. Before that, the first page a
+visitor opens and anything that is not a browser look like a program on this
+machine:
+
+- On a server without a kitchen screen, Stream Deck or sensor reader, a program
+  on the machine gets no special trust, so the visitor is asked to sign in.
+- On a Raspberry Pi whose own programs have not all signed in with their own
+  keys yet, the visitor can pass as one of them.
+- On a kitchen with no password, the visitor is treated as a device at home.
+
+So set a password and add the two lines before nginx goes in front of the app.
 
 A kitchen screen on the same device should open the app at
 `http://localhost:9284`, which is where it signs itself in. One that goes
