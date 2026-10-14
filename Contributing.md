@@ -42,8 +42,8 @@ The test suite is pure logic (staple matching, tier classification, LLM JSON
 parsing) and needs no network or Docker:
 
 ```bash
-pip install pytest
-python -m pytest tests/ -q
+pip install -r requirements-dev.txt
+python -m pytest tests/ -q -n auto
 ```
 
 Please add or update tests when you change behavior that the suite covers.

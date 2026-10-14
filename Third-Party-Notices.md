@@ -20,7 +20,7 @@ internet is down, so nothing is loaded from a CDN.
 | [Bootstrap Icons](https://icons.getbootstrap.com) | 1.13.1 | MIT | `service/app/static/vendor/bootstrap-icons.min.css`, `vendor/fonts/` |
 | [Bootswatch](https://bootswatch.com) (Cyborg, Darkly, Flatly) | 5.3.3 | MIT | `service/app/static/vendor/themes/cyborg.min.css`, `darkly.min.css`, `flatly.min.css` |
 | [html5-qrcode](https://github.com/mebjas/html5-qrcode) | minified browser build | Apache-2.0 | `service/app/static/vendor/html5-qrcode.min.js`, license text in `html5-qrcode.LICENSE` |
-| [ESP Web Tools](https://github.com/esphome/esp-web-tools) | 10.3.0 | Apache-2.0 | `service/app/static/js/vendor/esp-web-tools/`, license text in that directory's `LICENSE`, details in its `NOTICE` |
+| [ESP Web Tools](https://github.com/esphome/esp-web-tools) | 10.4.0 | Apache-2.0 | `service/app/static/js/vendor/esp-web-tools/`, license text in that directory's `LICENSE`, details in its `NOTICE` |
 
 The Bootstrap, Bootstrap Icons and Bootswatch builds carry their own MIT
 headers inside the minified files. The two Apache-2.0 bundles ship their
@@ -71,7 +71,7 @@ package's own license text ships inside its installed distribution.
 | httpx | BSD-3-Clause |
 | python-multipart | Apache-2.0 |
 | jinja2 | BSD-3-Clause |
-| google-generativeai, google-api-python-client | Apache-2.0 |
+| google-genai | Apache-2.0 |
 | anthropic | MIT |
 | Pillow | MIT-CMU (HPND) |
 | pypdf | BSD-3-Clause |

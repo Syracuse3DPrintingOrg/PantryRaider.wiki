@@ -91,7 +91,7 @@ All AI features are optional. You can run Pantry Raider without any AI provider 
 - **Small-screen kiosk**: on a phone or narrow panel the top-level menu tucks into the menu button, which lists every area with larger touch targets and a single-column layout; on a Pi with a display attached, kiosk mode auto-enables
 - **Web setup wizard**: configure everything at `/setup` with live connection tests; no config file editing required
 - **Two-factor authentication**: optional TOTP (app-based 2FA) on top of password login; works offline with any authenticator app
-- **Localhost auth bypass**: kiosk installs on the local machine can skip the login screen entirely
+- **A kitchen screen that signs itself in**: the screen on a Pi appliance signs in on its own each time it starts, so a wall panel never waits at the sign-in page
 
 ## Screenshots
 
@@ -112,7 +112,7 @@ When AI is enabled you have four choices:
 
 | Provider | Setup | Runs locally |
 |---|---|---|
-| [Ollama](https://ollama.com/) | Pull a vision model (e.g. `llava:7b`) | Yes, fully local |
+| [Ollama](https://ollama.com/) | Pull a vision model (e.g. `gemma4:e4b`) | Yes, fully local |
 | [Gemini](https://aistudio.google.com/) | Free API key from Google AI Studio | No |
 | [OpenAI](https://platform.openai.com/) | API key, usage billed per token | No |
 | [Anthropic](https://console.anthropic.com/) | API key, usage billed per token | No |
@@ -133,6 +133,10 @@ curl -fsSL https://raw.githubusercontent.com/Syracuse3DPrintingOrg/PantryRaider/
 
 Then open **http://YOUR-HOST:9284/setup** and follow the wizard: set a UI password (required by default), add an AI provider key if you want photo and receipt scanning, test, save. You don't need a Grocy key. The bundled Grocy is set up for you on first run: Pantry Raider signs itself in, creates its own key, and secures the Grocy admin account.
 
+Opening the wizard from outside your home network, for example through a reverse proxy or a tunnel, first asks for the kitchen's setup code. It is in the container log: run `docker logs foodassistant-service` (or the name of your Pantry Raider container) and look for the line that begins `Pantry Raider setup code`. The code works once, within 24 hours. Signing in from outside your home network also needs two-factor, so turn it on in Settings, Security once the wizard is done.
+
+The compose file publishes the app on IPv4 only (`0.0.0.0:9284:8000`). Docker would otherwise hand an IPv6 visitor to the app through its own network gateway, where it would look like a device on your home network.
+
 Prefer to do it by hand? In an empty folder, download the compose file and the small Grocy start-up script it uses, then start the stack:
 
 ```bash
@@ -151,7 +155,7 @@ The start-up script must be executable (`chmod 755`), or Grocy skips it. The `wi
 |---|---|---|
 | `with-grocy` | Grocy at `:9383` | Inventory backend (started by default in the install script) |
 | `with-mealie` | Mealie at `:9285` | Optional, for people who already use Mealie; recipes, meal plan, and shopping are built in |
-| `with-ollama` | Ollama at `:11434`, on this machine only | Fully local AI: then `docker exec foodassistant-ollama ollama pull llava:7b`. Other computers cannot reach it unless you publish the port (see [platforms](Platforms#pinned-backend-versions-and-ports)) |
+| `with-ollama` | Ollama at `:11434`, on this machine only | Fully local AI: then `docker exec foodassistant-ollama ollama pull gemma4:e4b`. Other computers cannot reach it unless you publish the port (see [platforms](Platforms#pinned-backend-versions-and-ports)) |
 
 ```bash
 docker compose --profile with-grocy --profile with-mealie --profile with-ollama up -d
@@ -240,7 +244,7 @@ For a **standalone** install, see [homeassistant/README.md](https://github.com/S
 
 ## Updating
 
-**Docker (prebuilt image):** pull the latest image and recreate the container. Your data and settings persist in the `./data` volume.
+**Docker (prebuilt image):** pull the latest image and recreate the container. Your data and settings persist in the `./data` volume. `latest` is always the newest signed release: it moves only when a release is published and signed with the Pantry Raider release key, never between releases.
 
 ```bash
 docker compose pull
@@ -272,11 +276,11 @@ curl -fsSL https://raw.githubusercontent.com/Syracuse3DPrintingOrg/PantryRaider/
 docker compose --profile with-grocy up -d   # use the same --profile flags you started with
 ```
 
-Your `.env` and data are kept, and everything starts again on the new file. Keep the backup until everything works on the new version. If you edited your compose file by hand, change only the watchtower `image:` line to `ghcr.io/nicholas-fedor/watchtower:1.22.3` instead. The new file also scopes the updater to Pantry Raider with a `com.centurylinklabs.watchtower.scope=foodassistant` label on the app and on the updater, plus `WATCHTOWER_SCOPE=foodassistant` on the updater; if you copy those over, add them to both containers together, or updates stop.
+Your `.env` and data are kept, and everything starts again on the new file. Keep the backup until everything works on the new version. If you edited your compose file by hand, change only the watchtower `image:` line to `ghcr.io/nicholas-fedor/watchtower:1.23.1` instead. The new file also scopes the updater to Pantry Raider with a `com.centurylinklabs.watchtower.scope=foodassistant` label on the app and on the updater, plus `WATCHTOWER_SCOPE=foodassistant` on the updater; if you copy those over, add them to both containers together, or updates stop.
 
 Watchtower needs the Docker socket, which is host-root-equivalent access; that is the tradeoff for hands-off updates on a server with no host bridge. To keep that access narrow, Watchtower sits on its own private network shared only with Pantry Raider, so nothing else in the stack (Grocy, Mealie, Ollama, CUPS, Beszel) can reach it. The daily check runs on Watchtower's own schedule and is separate from the update switches in Settings, which control the app's own update notice.
 
-**Home Assistant add-on:** the add-on page in Home Assistant offers an update when a new add-on version is published. New add-on versions are not yet published on the same cadence as the Docker releases, so for the newest features use the Docker install above.
+**Home Assistant add-on:** the add-on page in Home Assistant offers an update when a new release is published, and the add-on installs exactly the release its version names. If Home Assistant offers the update before that release has finished publishing, the update fails visibly; try it again a little later.
 
 **Built from source (development):** the dev `docker-compose.yml` mounts the code and runs with `--reload`, so a `git pull` applies changes live. Rebuild only when `requirements.txt` or the Dockerfile changes:
 
@@ -285,7 +289,7 @@ git pull
 docker compose up -d --build service
 ```
 
-**Raspberry Pi appliance:** the Pi over-the-air update helper redeploys the Stream Deck controller alongside the app, and is safe to re-run after a manual `git pull`. Pi appliances also auto-update on their own when the global "Install updates automatically" setting is on (the default), which you can toggle under Settings. The flag is shared with any Pi Remotes connected to a server, so a server and its remotes stay on the same version.
+**Raspberry Pi devices and install.sh servers:** these update themselves from signed releases. Before installing anything, the update helper checks the release against the Pantry Raider release key, and it never moves a device back to an older release than one it already ran; if it has to wait, Settings, Backups & Updates says why. A server set up with `install.sh` before 0.21 needs one run of `sudo foodassistant-update` to set this up; after that, Update now in Settings works there too. Devices update on their own when Install updates automatically is on (the default), and the choice is shared with any Bandits connected to a server, so a server and its Bandits stay on the same version. The update helper also redeploys the Stream Deck controller alongside the app. If a device ever needs to be moved past the signature check, run `sudo foodassistant-update --allow-unsigned-once` from a root shell on the device.
 
 ### Upgrading pinned images
 
@@ -293,12 +297,13 @@ Every bundled service other than Pantry Raider itself (Grocy, Mealie, Ollama, th
 
 | Service | Image | Tag | Notes |
 |---------|-------|-----|-------|
-| Grocy   | `lscr.io/linuxserver/grocy` | `4.6.0` | See the Grocy note below before bumping |
+| Grocy   | `lscr.io/linuxserver/grocy` | `4.7.1` | Upgrades its database on first start; see the Grocy note below |
 | Mealie  | `ghcr.io/mealie-recipes/mealie` | `v3.28.0` | Upgrades its database on first start |
-| Ollama  | `ollama/ollama` | `0.34.4` | Answers only on this machine |
-| Updater (server only) | `ghcr.io/nicholas-fedor/watchtower` | `1.22.3` | Moves when you download the current `docker-compose.prod.yml` |
-| Beszel hub and agent | `henrygd/beszel`, `henrygd/beszel-agent` | `0.20.0` | Always use the same tag for both; the hub's data upgrades in place |
+| Ollama  | `ollama/ollama` | `0.40.4` | Answers only on this machine. Converts downloaded models on first use, so an older version needs them pulled again |
+| Updater (server only) | `ghcr.io/nicholas-fedor/watchtower` | `1.23.1` | Moves when you download the current `docker-compose.prod.yml` |
+| Beszel hub and agent | `henrygd/beszel`, `henrygd/beszel-agent` | `0.21.0` | Always use the same tag for both; the hub's data upgrades in place |
 | CUPS    | `olbat/cupsd` | pinned by digest | The digest of a dated tag; refresh it every few months |
+| Print service connection | `CUPS_SERVER` | `/run/cups/cups.sock` | The app reaches the print service through a shared socket. A compose file from before 0.21 uses `cups:631` instead; see [Update your print service](https://github.com/Syracuse3DPrintingOrg/PantryRaider/blob/main/docs/printing.md#update-your-print-service) |
 
 To move a backend to a newer version, **back up first**, then bump the tag in `docker-compose.yml` (or `docker-compose.prod.yml`) and recreate just that service:
 

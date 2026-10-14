@@ -100,12 +100,12 @@ unattended pull cannot move you onto a breaking release.
 | Service | Image | Tag | Port |
 |---------|-------|-----|------|
 | Pantry Raider | `ghcr.io/syracuse3dprintingorg/pantryraider` | `${PANTRYRAIDER_TAG}`, or the older `${FOODASSISTANT_TAG}` (default `latest`) | 9284 |
-| Grocy | `lscr.io/linuxserver/grocy` | `4.6.0` | 9383 |
+| Grocy | `lscr.io/linuxserver/grocy` | `4.7.1` | 9383 |
 | Mealie | `ghcr.io/mealie-recipes/mealie` | `v3.28.0` | 9285 |
-| Ollama | `ollama/ollama` | `0.34.4` | 11434 (this device only) |
-| Watchtower (server only) | `ghcr.io/nicholas-fedor/watchtower` | `1.22.3` | none |
-| Beszel hub and agent | `henrygd/beszel`, `henrygd/beszel-agent` | `0.20.0` (same tag for both) | 8090 |
-| CUPS (server compose) | `olbat/cupsd` | pinned by digest | 6631, this device only |
+| Ollama | `ollama/ollama` | `0.40.4` | 11434 (this device only) |
+| Watchtower (server only) | `ghcr.io/nicholas-fedor/watchtower` | `1.23.1` | none |
+| Beszel hub and agent | `henrygd/beszel`, `henrygd/beszel-agent` | `0.21.0` (same tag for both) | 8090 |
+| CUPS (server compose) | `olbat/cupsd` | pinned by digest | none (a private network and a shared socket) |
 
 The bundled Ollama answers only on the device itself. Pantry Raider runs on the
 same device and reaches it from there, so nothing else needs the port. To let other
@@ -113,6 +113,20 @@ computers on your network use it, including Pi Remotes that share the server's A
 settings, change its port line in the compose file
 from `127.0.0.1:11434:11434` to `11434:11434`; Ollama has no password of its
 own, so only do that on a network you trust.
+
+The print service publishes no port. The app reaches it through a socket in
+the shared `cups-run` volume (`CUPS_SERVER=/run/cups/cups.sock`), and the two
+share a private network that nothing else joins. You add and manage printers
+in Settings, Printing. A compose file from before 0.21 published the print
+service's admin page on port 6631 and still works; Settings, Printing shows
+**Update your print service** with the steps to move to the new file (see
+[Printing](https://github.com/Syracuse3DPrintingOrg/PantryRaider/blob/main/docs/printing.md#update-your-print-service)).
+
+The app's own port is published on IPv4 only (`0.0.0.0:9284:8000`). Docker
+hands an IPv6 visitor to the app through its own network gateway, where it
+would look like a device on your home network. If your compose file is older
+and lists the port as `9284:8000`, change that line and run
+`docker compose up -d`.
 
 ### Logs
 
@@ -200,7 +214,8 @@ so secure access is added in front of it. Pick whichever fits your setup:
   certificates. Caddy is the simplest: a one-line site block proxying to
   `localhost:9284` gets an automatic Let's Encrypt certificate for a public
   hostname. Terminate TLS at the proxy and forward HTTP to Pantry Raider on the
-  LAN.
+  LAN. A proxy in front of the app needs a password on the app, and signing
+  in through it needs two-factor as well (see below).
 - **Tunnel.** The built-in remote-access tunnel (Settings, Forager)
   publishes the app over HTTPS without opening a port, which is the easiest way
   to reach it securely from outside the LAN.
@@ -211,6 +226,51 @@ so secure access is added in front of it. Pick whichever fits your setup:
 Keep the LAN-URL caveat above in mind: Home Assistant REST sensors and other
 headless clients should still call the LAN HTTP address directly, not the
 HTTPS front end.
+
+### Signing in through a proxy
+
+Everything that reaches Pantry Raider through a reverse proxy or a tunnel is
+treated as a visitor from outside your home network:
+
+- A kitchen with no password does not answer through a proxy. Set a password
+  before you put one in front of it. An install upgraded to 0.21 keeps
+  answering for 14 days and shows a banner with the date it stops.
+- Signing in from outside needs two-factor as well as the password. Turn on
+  two-factor in Settings, Security from the plain home address first (for
+  example `http://pr.local:9284`), then sign in through the proxy. If you can
+  only reach the kitchen through the proxy, the sign-in page offers the setup
+  code from the container log, which signs you in once and takes you straight
+  to turning two-factor on.
+
+This includes a reverse proxy on the same machine as Pantry Raider, such as
+Caddy or nginx in front of a Pi or a server. Before 0.21 its requests skipped
+sign-in; now they get the sign-in page like any other visitor from outside.
+
+A proxy on the same machine must pass on the visitor's address and the name
+they opened, or some of its requests can look like Pantry Raider's own
+programs on that machine. Caddy, Traefik, Apache and cloudflared do that by
+default. nginx needs two lines in its `location` block:
+
+```nginx
+location / {
+    proxy_pass http://127.0.0.1:9284;
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+}
+```
+
+Add both lines whenever nginx runs on the same machine. Left on its defaults
+(no `X-Forwarded-For`, and the name rewritten to `127.0.0.1`), nginx hides
+where a visitor came from: the kitchen recognizes a browser behind it once the
+browser has opened a page, treats it as outside and shows an item with these
+two lines in the Review inbox, but the first page a visitor opens, and anything
+that is not a browser, can look like a program on this machine.
+
+A kitchen screen on the same device should open the app at
+`http://localhost:9284`, which is where it signs itself in. One that goes
+through the proxy stops at the sign-in page; run
+`sudo foodassistant-host-harden kiosk-url-local` on the device to point it back
+at `localhost`.
 
 ## AI providers
 

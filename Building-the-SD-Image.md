@@ -184,6 +184,12 @@ network:
 The country code decides which Wi-Fi channels the Pi may use, so set it to the
 country the Pi is in.
 
+Once the Pi has joined your Wi-Fi and saved the password for itself, it
+removes the password from `network-config` on the card, so anyone who later
+reads the card sees only the network name. The Pi still rejoins after every
+restart. To move it to another network later, use Settings, Network on the
+device rather than editing this file.
+
 ### Login account and SSH: `user-data`
 
 The image comes with no login account. The kiosk display and the Stream Deck

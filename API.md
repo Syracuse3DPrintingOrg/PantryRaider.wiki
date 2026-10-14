@@ -4,6 +4,53 @@ Pantry Raider exposes a REST API used by the UI, Home Assistant, and any externa
 
 Interactive docs (Swagger UI) are available at `/docs` when the app is running.
 
+## Authentication
+
+A browser signs in with the password and gets a session cookie. Everything
+else, such as Home Assistant, a Bandit, a Bandit Cub, an ESP panel or your own
+script, sends a key in the `X-API-Key` header:
+
+```bash
+curl -H "X-API-Key: YOUR_KEY" http://192.0.2.10:9284/expiring/summary
+```
+
+Keys are created in Settings, Security, Create a key, and each one is limited
+to one job. A new key is shown once, so copy it then.
+
+| What it can do (as Settings shows it) | Scope | Reaches |
+|---|---|---|
+| A second screen (satellite) | `satellite` | Every kitchen route, including Grocy and Mealie through `/api/proxy/`, but no Settings or admin routes |
+| The Home Assistant integration | `ha` | The `/ha/` routes the integration uses and the `/events/` notification routes |
+| Home Assistant sensors, buttons and ESPHome panels | `ha_rest` | Reading kitchen data (any `GET` outside Settings and admin), timers, `/pending/scan`, the scanner mode, `/events/`, and `/gadgets/esp-action` |
+| A Bandit Cub or other small display | `display` | `/cub/summary`, the Cub firmware, timers, `/gadgets/esp-action` and `/gadgets/esp-screen` |
+| Everything, including Settings | `admin` | Every route, including `/setup/`, `/admin/` and backups |
+| Everything except Settings (an older key) | `legacy` | Keys from before 0.21: every route except Settings and admin routes |
+
+- Settings (`/setup/...`) and the `/admin/` routes take a signed-in owner or an
+  admin key. Any other key gets `403` with a message saying so. An admin key
+  can only be created on an install that has a password, needs that password
+  to create, and expires after 90 days.
+- On an install with no password, any device on the home network can create a
+  key without a password, and requests from the home network work without a
+  key unless that kind of device is set to need one (Settings, Security,
+  Require a key). Requests through a proxy or a tunnel are refused there.
+- `GET /api/credentials` lists the keys (never their values) with what each
+  can do, when it was last used and where from. `POST /api/credentials` creates
+  one (`{"name": ..., "scope": ..., "password": ...}`) and returns the key once.
+  `POST /api/credentials/{id}/revoke` revokes one and
+  `POST /api/credentials/{id}/scope` changes what it can do. These take a
+  signed-in owner or an admin key.
+- Pairing lets a device ask for its own key instead of you copying one:
+  `POST /api/pairing/request` with `{"hostname": ..., "kind": ...}` (a kind of
+  `satellite`, `ha`, `ha_rest` or `display`) returns a short code shown on the
+  device, the owner approves the matching code on the kitchen screen or in
+  Settings, Bandit Remotes, and the device collects its key from
+  `GET /api/pairing/status/{request_id}`. Pairing answers only the local
+  network, and only while Settings, Security, Device pairing is on.
+- `POST /api/credentials/exchange` lets a device that still holds an older
+  full-access key swap it for a key of its own kind (today, the Home Assistant
+  integration), from the home network only.
+
 ## UI Routes
 
 | Endpoint | Description |
@@ -38,7 +85,7 @@ Interactive docs (Swagger UI) are available at `/docs` when the app is running.
 | `GET /expiring/summary` | Urgency counts for Home Assistant sensors |
 | `GET /inventory/dashboard` | Full stock grouped by storage location |
 | `GET /admin/version` | Running version string |
-| `GET /admin/check-update` | Compare running version against latest GitHub tag |
+| `GET /admin/check-update` | Compare running version against the latest GitHub release |
 | `GET /admin/backup` | Download app data as a zip archive |
 | `POST /admin/restore` | Restore app data from an uploaded backup zip |
 | `POST /admin/backup/remote` | Push backup to configured rclone remote |
@@ -73,13 +120,14 @@ can be extended, and can be cancelled everywhere.
 ## Barcode Scanning and Scanner Mode
 
 A single physical scanner can mean different things depending on what the user is
-doing. The mode is shared by every worker process and survives an app restart, so
+doing. The mode is shared by every screen and device and survives an app restart, so
 the scanner comes back in the mode it was left in. The Manage page's four mode
 tiles (Stock up, Use stock, Shopping list, Audit stock) are this same mode.
 
 | Endpoint | Description |
 |---|---|
 | `POST /pending/scan` | Submit a scanned barcode; routed by the active scanner mode (inventory, consume, shopping, or audit) |
+| `POST /pending/consume-link` | Link a barcode to a product, then use one up. A consume scan of an unlinked barcode replies with a suggested product and the body to send here once you confirm (`barcode`, `product_id`, `quantity`) |
 | `GET /pending/scanner-mode` | Return the current scanner mode and its label |
 | `POST /pending/scanner-mode` | Set the scanner mode |
 | `POST /pending/scanner-mode/cycle` | Advance to the next mode (inventory then consume then shopping then audit, wrapping) |

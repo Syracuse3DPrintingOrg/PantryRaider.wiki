@@ -4,8 +4,9 @@ This page shows, for every persisted setting, where it can be edited and how it
 behaves across the three deployment modes: **Server hosted**, **Pi Hosted**, and
 **Pi Remote** (a satellite).
 
-It is derived directly from `service/app/config.py`, so it can be regenerated
-when the lists there change. The three sources are:
+It follows `service/app/config.py`, where each setting declares its handling
+on its own field (`setting(...)`), and the lists below are worked out from
+those declarations. The three lists are:
 
 - `_SAVEABLE` lists every setting that is persisted to `settings.json`.
 - `SATELLITE_PULL_FIELDS` lists the settings a Pi Remote pulls from its main
@@ -53,6 +54,8 @@ enrichment, and cook suggestions. All are pulled by a satellite from the server.
 | `ai_token_budget` | | Editable | Editable | Device-local |
 | `cloud_base_url` | | Device-local | Device-local | Device-local |
 | `cloud_instance_token` | Secret | Editable | Editable | Editable |
+| `cloud_link_session` | | Written automatically | Written automatically | Not applicable |
+| `forager_recipes_enabled` | | Editable | Editable | Not applicable |
 
 Note: `ai_extra_keys` is device-local. It is in `_SAVEABLE` and is a secret, but
 it is not in `SATELLITE_PULL_FIELDS`, so each device keeps its own spare keys.
@@ -140,6 +143,7 @@ these settings only matter if you connect a Mealie you already use.
 | `mealie_public_url` | | Editable | Editable | Inherited (read-only) |
 | `mealie_connected` | | Worked out from the address and key | Worked out from the address and key | Inherited (read-only) |
 | `mealie_admin_password` | Secret | Generated on first run | Generated on first run | Not present |
+| `first_run_revealed` | | Written automatically | Written automatically | Not present |
 
 If you run a Mealie and it still answers to its stock sign-in, Pantry Raider
 can connect itself to it: it creates its own API token, secures the account
@@ -217,6 +221,7 @@ scale, and display rotation are device-local hardware/look choices.
 | `start_page_mode` | | Editable | Editable | Device-local |
 | `start_page_keys` | | Editable | Editable | Device-local |
 | `start_page_layout` | | Editable | Editable | Device-local |
+| `start_page_suggestions_dismissed` | | Editable | Editable | Device-local |
 | `ui_scale` | | Editable | Editable | Device-local |
 | `display_rotation` | | Editable | Editable | Device-local |
 | `display_type` | | Editable | Editable | Device-local |
@@ -268,6 +273,7 @@ and are device-local. They do not apply to a server install.
 | `screensaver_pill_scale` | | Editable | Editable | Device-local |
 | `screensaver_photo_seconds` | | Editable | Editable | Device-local |
 | `screensaver_ken_burns` | | Editable | Editable | Device-local |
+| `screensaver_ken_burns_speed` | | Editable | Editable | Device-local |
 | `screensaver_mode` | | Editable | Editable | Device-local |
 | `photo_source` | | Editable | Editable | Device-local |
 | `photo_folder` | | Editable | Editable | Device-local |
@@ -300,6 +306,14 @@ lands them in `/etc/hostapd/hostapd.conf`, `/etc/foodassistant/ap-ssid`,
 `/etc/foodassistant/ap-passphrase`, and the boot-partition
 `pantry-raider-hotspot.txt` mirror. They never sync between devices; each
 appliance's hotspot is its own.
+
+The card's **Keep a copy on the SD card** switch is Pi-only and device-local
+too, and is not a settings-store value either: the host bridge records it in
+`/etc/foodassistant/ap-boot-copy`. On (the default) keeps the
+`pantry-raider-hotspot.txt` copy, which says that anyone who reads the card
+can join the hotspot; off removes the copy. `AP_BOOT_COPY=false` in
+`foodassistant.config.env` sets it off before the first boot. Changing it
+never restarts the hotspot.
 
 `display_margin_top` / `display_margin_right` / `display_margin_bottom` /
 `display_margin_left` are the Advanced display safe-area insets (pixels the
@@ -395,6 +409,15 @@ each deck can pick its own look and keep it across syncs.
 | `streamdeck_ha_token` | Secret | Editable | Editable | Inherited (read-only) |
 | `streamdeck_ha_slots` (legacy) | | Kept, no editor | Kept, no editor | Inherited (read-only) |
 
+`streamdeck_ha_token` and the logins inside `streamdeck_cameras` reach a Pi
+Remote only while it still needs them. Once a Bandit and its main server both
+run 0.21 and the Bandit's Stream Deck reaches Home Assistant through Pantry
+Raider, the Bandit receives no Home Assistant token and no camera logins: its
+deck and screens go through the main server instead. A Bandit with its own
+Home Assistant thermometers or Bluetooth probe targets keeps the token.
+`satellite_legacy_credentials` (below) decides what Bandits older than 0.21
+receive.
+
 `streamdeck_ha_slots` is legacy: the fixed HA 1 to HA 5 slot editor was retired
 in favor of custom Home Assistant keys built with the entity picker. Slots a
 device already has keep working and still sync to satellites; there is just no
@@ -406,6 +429,29 @@ way to create new ones.
 | --- | --- | --- | --- | --- |
 | `ha_events_enabled` | | Editable | Editable | Inherited (read-only) |
 | `ha_camera_popup_seconds` | | Editable | Editable | Inherited (read-only) |
+
+## Home Assistant account and key policy (internal)
+
+These are written by Pantry Raider itself, are not shown as settings, and are
+device-local (never pulled by a Pi Remote).
+
+| Setting | Secret | Server | Pi Hosted | Pi Remote |
+| --- | --- | --- | --- | --- |
+| `ha_token_kind` | | Internal | Internal | Internal |
+| `ha_token_admin` | | Internal | Internal | Internal |
+| `ha_token_expires` | | Internal | Internal | Internal |
+| `ha_key_policy_version` | | Internal | Internal | Internal |
+
+`ha_token_kind` records where the Home Assistant token came from: a limited
+account the Home Assistant integration created (`dedicated`), the owner token
+an older integration handed over (`owner-legacy`), a token pasted in Settings
+(`manual`), or empty for a token saved before 0.21. `ha_token_admin` records
+whether Home Assistant reports that token's user as an administrator, and
+`ha_token_expires` its expiry. Settings, Home Assistant shows these as the
+account in use and when its token expires. `ha_key_policy_version` records
+which Home Assistant key rules this install applies; the first start of 0.21
+moves it on and lists any existing key that unlocks, opens or disarms
+something for you to confirm.
 
 ## Floating navigation bar and timer chips
 
@@ -465,6 +511,16 @@ The upstream link fields apply only on a Pi Remote.
 | `hosted_stack_parked` | | Not applicable | Written automatically | Written automatically |
 | `hosted_config_snapshot` | Secret | Not applicable | Written automatically | Written automatically |
 | `device_id` | | Auto-generated | Auto-generated | Auto-generated |
+| `fleet_relay` | | Not applicable | Not applicable | Internal (satellite-only) |
+| `upstream_credential_id` | | Not applicable | Not applicable | Internal (satellite-only) |
+| `upstream_ha_policy_version` | | Not applicable | Not applicable | Internal (satellite-only) |
+
+`fleet_relay` and `upstream_ha_policy_version` are written by the settings
+sync and are not shown in Settings: the services the main server runs on the
+Bandit's behalf (AI, recipe lookups, Home Assistant, cameras) and the server's
+Home Assistant key rules. `upstream_credential_id` is reserved for the name of
+the Bandit's own key on the server and is not written yet. Switching a device
+between modes resets all three.
 
 `device_id` is generated once on first run on every mode and persisted so the
 device keeps a stable identity. `remote_server_ip`, `remote_server_host`, and
@@ -499,6 +555,54 @@ password, TOTP secret, and API keys are never synced.
 | `proxy_path_policy` | | Not shown (config/env) | Not shown (config/env) | Not applicable |
 | `secret_key` | Secret | Auto-generated | Auto-generated | Auto-generated |
 | `local_device_pairing_enabled` | | Editable | Editable | Not applicable |
+| `kiosk_screen_is_admin` | | Editable | Editable | Device-local |
+| `lan_cidrs` | | Editable | Editable | Device-local |
+| `home_host_names` | | Editable | Editable | Device-local |
+| `require_key_families` | | Editable | Editable | Device-local |
+| `legacy_mirror` | | Editable | Editable | Device-local |
+| `legacy_key_auto_retire` | | Editable | Editable | Device-local |
+| `satellite_legacy_credentials` | | Editable | Editable | Not applicable |
+
+The rows from `kiosk_screen_is_admin` on are set in Settings, Security and
+saved as soon as they change, outside Save Security. None of them is pulled
+by a Pi Remote, and none is a secret.
+
+- `kiosk_screen_is_admin` (The kitchen screen can open Settings, default on)
+  decides whether the screen on this device counts as the owner. Off, the
+  screen can use every kitchen page but not Settings.
+- `lan_cidrs` (Home networks) and `home_host_names` (Other names for this
+  kitchen) are extra address ranges and names that count as home on a kitchen
+  with no password. Home networks also count as home for signing in: with a
+  password, a device on one signs in with the password alone, like any other
+  device at home. Both are plain comma separated text, also settable with
+  the `LAN_CIDRS` and `HOME_HOST_NAMES` environment variables. An entry in the
+  environment that cannot be read is skipped, never fatal; Settings refuses
+  one with a message saying which. Both are shown only while the
+  kitchen has no password, and Home networks can be changed only from a
+  device at home or the Home Assistant sidebar.
+- `require_key_families` (Require a key) makes Home Assistant, notifications
+  from Home Assistant, sensor readers, or Bandit Cubs and small displays need
+  their own key on a kitchen with no password. A new install starts with all
+  four on; an upgraded one keeps working as before until you turn them on.
+- `legacy_mirror` (Keep new keys working if this kitchen goes back to an
+  older version, default on) copies each new key where older versions look
+  for keys. Turning it off removes the copies.
+- `legacy_key_auto_retire` (Retire old keys once nothing uses them, default
+  on) removes an older full-access key 90 days after its last use once every
+  device that used it has a key of its own. A key used by a Bandit or a Cub
+  raises an inbox item instead, and `API_KEY` from the environment is never
+  removed.
+- `satellite_legacy_credentials` (Share service keys with older satellites)
+  is `auto` (Auto, the default), `allow` (Always) or `off` (Never). It
+  decides whether Bandits older than 0.21, which still need the AI, recipe
+  and Home Assistant keys on the device, receive them. Auto keeps sharing
+  until every Bandit seen in the last 30 days uses the main server instead.
+  Once sharing stops under Auto or Never, one inbox item suggests replacing
+  the AI and recipe keys those Bandits held.
+
+New keys themselves (Settings, Security, Keys) are not settings: they are
+stored hashed in `credentials.json` under the data directory, never synced,
+and kept out of backups that leave secrets out.
 
 `secret_key` is auto-generated on first run on every mode and persisted so
 sessions survive a restart.
@@ -526,8 +630,9 @@ so an install that turned 2FA on before this feature keeps working.
 
 `proxy_path_policy` decides what the main server does when a satellite asks it
 to pass along a Grocy or Mealie request that no Pantry Raider release makes.
-`report` (the default) passes it along and lists it at `/admin/proxy-paths`;
-`enforce` refuses it. Requests that reach Grocy or Mealie accounts, API keys,
+`enforce` (the default since 0.21) refuses it; `report` passes it along and
+lists it at `/admin/proxy-paths`, for a device that needs a request the list
+does not have yet. Requests that reach Grocy or Mealie accounts, API keys,
 sessions, files or admin settings are refused either way. Set it in
 `settings.json` or with the `PROXY_PATH_POLICY` environment variable. It does
 nothing on a satellite, which passes nothing along.
@@ -850,14 +955,19 @@ stays on the device, so nothing secret is kept app-side.
 `debug_logging` is a per-device support toggle. `auto_update` and
 `update_channel` are fleet-wide: both are pulled by satellites so a main server
 and its remotes update (or hold) together, from the same source. The channel is
-`main` (every change) or `stable` (releases only); `main` is the default, and
-`stable` is the recommended choice for an everyday kitchen on a Pi appliance.
+`stable` (Releases only, the default) or `main` (Every change). An install that
+never chose a channel follows `stable`; a saved choice, or `UPDATE_CHANNEL` in
+the environment, is always kept. A device switched back from a Pi Remote to
+its own stack starts on the default again. Either way, a device installs only
+updates signed with the Pantry Raider release key.
 
-On a server, these two cover the Pi Remotes connected to it and the update
-notice; they do not steer the server's own updates. A server is updated by
-the bundled Watchtower container, which installs each new Pantry Raider image
-it finds. To keep a server on a release line, set `PANTRYRAIDER_TAG` (for
-example `0.19`) in `.env`; to stop automatic installs, run
+On a Pi appliance and on a server set up with `install.sh`, these two steer
+the device's own updates through its update helper. On a Docker Compose
+server they cover the Pi Remotes connected to it and the update notice, and
+do not steer the server's own updates: the bundled Watchtower container
+installs each new signed release it finds. To keep a server on a release
+line, set `PANTRYRAIDER_TAG` (for example `0.19`) in `.env`; to stop automatic
+installs, run
 `docker compose stop watchtower`.
 
 `check_for_updates` is device-local, unlike `auto_update`: it controls only
