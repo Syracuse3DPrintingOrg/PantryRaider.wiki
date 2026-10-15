@@ -10,6 +10,11 @@ All notable changes to Pantry Raider are recorded here. The format is based on
 
 ## [Unreleased]
 
+## [0.21.13] - 2026-10-15
+
+### Fixed
+- **A normal restart no longer counts as a power cut.** 0.21.12 started noting whether a Raspberry Pi last shut down cleanly, and it took a message the Pi also prints after an ordinary restart as a sign that the power was cut, so the inbox could say the device lost power when it had not. Only the sign that really means the power went now counts, and the notice clears itself after the next start.
+
 ## [0.21.12] - 2026-10-15
 
 ### Added
