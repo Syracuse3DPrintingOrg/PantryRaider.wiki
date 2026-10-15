@@ -82,6 +82,18 @@ two-factor in Settings, Security from a device at home, then set the password.
 An install upgraded to 0.21 without a password keeps answering through a
 proxy for 14 days and shows a banner with the date it stops.
 
+### Set a password on the single-container install
+
+The Community Applications template opens port 9284 on every address your
+server has, IPv6 included, and Unraid has no setting to limit it. Anyone who
+opens Pantry Raider over IPv6, and other containers on the same server (Home
+Assistant, for example), arrive through Docker's own gateway, so Pantry
+Raider cannot tell whether they are on your home network. Without a password
+it treats them as home. When it notices such a visitor it shows a notice
+saying so; set a password in Settings, Security and everyone signs in. The
+Compose stack (Option 2) publishes the port on IPv4 only, so it does not have
+this gap.
+
 If you are locked out:
 
 1. Set a new password in the template's **UI Password** field and apply, which

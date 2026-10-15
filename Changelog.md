@@ -10,6 +10,21 @@ All notable changes to Pantry Raider are recorded here. The format is based on
 
 ## [Unreleased]
 
+## [0.21.100] - 2026-10-15
+
+### Changed
+- **Removing the Pantry Raider integration from Home Assistant also turns off its key.** When you delete the integration, Home Assistant now asks Pantry Raider to turn off the key it was given during pairing, so an unused key no longer sits in Settings, Security. A key you made yourself on that page, or a shared key from an older setup, is left alone because something else may still use it. If Pantry Raider is offline at that moment the integration is still removed, and you can remove the key from Settings, Security later.
+- **The Home Assistant add-on no longer shows a time zone option.** The option never changed anything. Pantry Raider already follows the time zone set in Home Assistant, and you can choose a different one in Pantry Raider under Settings, Advanced, Timezone.
+
+### Fixed
+- **Community shelf life needs five different kitchens, not five different days.** A kitchen that shared the same correction on several days used to count as a new sender each day, so a single kitchen could put a product into the community table on its own. Each network now counts once per month however often it sends, and a product appears only once five different senders agree within the same month. Shares sent before this change no longer count toward the table, so a few community values may drop out until fresh shares come in.
+- **The Docker gateway notice gives Unraid advice that works on Unraid.** On an install from the Unraid Community Applications template, visitors over IPv6 and other containers on the same server look the same to Pantry Raider, so it cannot tell whether they are on your home network. The notice used to suggest editing a compose file, which the template does not have. On Unraid it now says so plainly and asks you to set a password in Settings, Security, so everyone signs in.
+- **Spare Gemini and Anthropic keys now step in when one stops working.** Spare keys you added for Gemini or Anthropic were saved but never used. Now, when Gemini or Anthropic asks Pantry Raider to slow down, it waits as long as asked and then moves on to your next key, the way OpenAI keys already work. When either one says a key is not valid, Pantry Raider stops using that key, tells you in the Review inbox which key it was (by its last four characters), and carries on with your other keys if you have any. Saving your AI settings with a new key puts it back in use.
+- **A camera pop-up with a camera name Pantry Raider does not know shows a clear message.** Calling the camera pop-up or camera detection action with an unknown camera, or without picking a device when you have more than one, now shows as a mistake in the action you can fix, instead of an internal error. Pantry Raider being offline or refusing the key still shows as an error.
+- **Grey outline buttons are easy to read in every theme.** Buttons such as Cancel, Edit and the list filters used a faint grey that was hard to read, most of all on cards and panels and in the Flatly, Darkly and Cyborg themes. Their text and outline are now a clearer grey in every built-in theme, light and dark, on Settings too. The neon themes keep their own colours.
+- **The camera page uses less data.** A camera picture now refreshes every 3 seconds instead of every 1.5, and stops refreshing while the page is out of sight (another tab, a minimised window). Come back to it and a fresh picture loads straight away.
+- **A finished timer no longer sticks around on the live demo.** On the public demo a finished timer showed "done" on every page with no way to clear it. Dismiss on the Timers page now hides it for you, and a timer that finished more than a minute ago stops showing on its own. Your own install works as before.
+
 ## [0.21.91] - 2026-10-15
 
 ### Fixed
