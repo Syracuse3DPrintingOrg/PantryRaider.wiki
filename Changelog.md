@@ -10,7 +10,7 @@ All notable changes to Pantry Raider are recorded here. The format is based on
 
 ## [Unreleased]
 
-## [0.21.31] - 2026-10-15
+## [0.21.32] - 2026-10-15
 
 ### Fixed
 - **The kitchen screen comes back straight away when it restarts twice in a row.** Restarting the screen again soon after a restart, for example by turning the browser debugging switch on twice, could leave the display black for about half a minute before it recovered by itself. The saved screen rotation is now applied in a way that can no longer knock the new screen over while it starts, so every restart brings the screen up in a second or two. Devices already in use get the fix with the next update.
