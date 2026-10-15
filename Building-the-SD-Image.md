@@ -30,7 +30,7 @@ Raspberry Pi's security updates. (Maintainer/build details:
   **Pi 3** is fine for a thin remote (see "Hardware coverage" below).
 - A 16 GB+ SD card, 32 GB+ recommended. **Use a high-endurance card**
   (Samsung PRO Endurance, SanDisk High Endurance, or an industrial card),
-  especially for a full host: Grocy and Mealie write to the card constantly, and
+  especially for a full host: the inventory database writes to the card constantly, and
   a high-endurance card is rated for that where an ordinary card is not. It costs
   only a little more and is the single best-value way to keep a Pi appliance
   healthy. See [Pi reliability](https://github.com/Syracuse3DPrintingOrg/PantryRaider/blob/main/docs/hardware/pi-reliability.md) for why.
@@ -73,22 +73,26 @@ Then run the installer:
 curl -fsSL https://raw.githubusercontent.com/Syracuse3DPrintingOrg/PantryRaider/main/install.sh | bash
 ```
 
-The installer shows what it detected (board, display, Stream Deck) and asks one
-question:
+The installer shows what it detected (board, display, Stream Deck) and asks
+how the device will be used:
 
-- **Deployment mode**
-  - **Pi Hosted**: run the full Pantry Raider stack on this Pi (Pantry Raider +
-    Grocy). Pick this for a normal appliance.
-  - **Pi Remote**: thin client. Installs **no** Docker, Grocy, or Mealie; this
-    device only drives a kiosk and/or Stream Deck pointed at a Pantry Raider
-    server already running elsewhere on your LAN. Viable on a Pi 3. It asks for
-    that server's URL.
+- **Pi Host Kiosk**: the full Pantry Raider stack on this Pi (Pantry Raider +
+  Grocy) with this Pi's own touchscreen, plus a Stream Deck if one is attached.
+- **Pi Host Standalone**: the same full stack with no screen. You can add a
+  kiosk or Stream Deck later from the web UI.
+- **Pi Remote**: thin client. Installs **no** Docker, Grocy, or Mealie; this
+  device only drives a kiosk and/or Stream Deck pointed at a Pantry Raider
+  server already running elsewhere on your LAN. Viable on a Pi 3. You point it
+  at that server afterwards, from a browser.
 
-The kiosk browser and Stream Deck controller are auto-enabled when the hardware
-is detected at install time, and Mealie (recipes, meal plans, shopping lists)
-installs by default on a hosted device (set `ENABLE_MEALIE=false` to skip it).
-Everything else (Ollama, display rotation, AI provider, password, Grocy key) is
-configured in the browser after the install completes.
+Then it asks whether to set up label printing (it installs the print system
+and Bluetooth, so the answer defaults to no; you can turn printing on later in
+Settings), shows the plan, and asks you to confirm.
+
+Recipes, the meal plan, and the shopping list are built in, so Mealie is not
+installed (set `ENABLE_MEALIE=true` if you already use it). Everything else
+(Ollama, display rotation, AI provider, password) is configured in the browser
+after the install completes.
 
 When it finishes, the terminal prints the URL to open in your browser.
 
@@ -104,9 +108,15 @@ curl -fsSL https://raw.githubusercontent.com/Syracuse3DPrintingOrg/PantryRaider/
 
 Recognized variables: `DEPLOYMENT_MODE` (`pi_hosted` | `pi_remote` | `server`),
 `REMOTE_SERVER_URL`, `ENABLE_MEALIE`, `ENABLE_OLLAMA`, `ENABLE_KIOSK`,
-`ENABLE_STREAMDECK`, `DISPLAY_ROTATION`, `PR_HOSTNAME`, `ENABLE_FB_SPLASH`,
-`ENABLE_BOOT_SPLASH`. Anything left unset is auto-detected (kiosk/Stream Deck
-default to whether the hardware is attached).
+`ENABLE_STREAMDECK`, `ENABLE_PRINTING`, `DISPLAY_ROTATION`, `PR_HOSTNAME`,
+`ENABLE_FB_SPLASH`, `ENABLE_BOOT_SPLASH`, and `UPDATE_CHANNEL` (`main` follows
+every change as soon as it is published; leave it unset for tested releases).
+Anything left unset is auto-detected (kiosk/Stream Deck default to whether the
+hardware is attached; printing stays off).
+
+The same command with `DEPLOYMENT_MODE=server` sets up a Debian or Ubuntu
+machine as a dedicated server. It keeps the machine's own hostname unless you
+set `PR_HOSTNAME`.
 
 A kiosk device shows an animated Pantry Raider screen with a progress bar
 moments after power-on instead of scrolling boot text, and keeps it up until
@@ -131,12 +141,13 @@ http://pr.local:9284/setup
 ```
 
 The web wizard takes you through: deployment mode confirmation, security
-(set a password), hardware (display scale and rotation, Stream Deck), Grocy
-connection, AI provider, and optional integrations. When you click
-**Start using Pantry Raider** everything is saved and you're done.
+(set a password), hardware (display scale and rotation, Stream Deck), your
+inventory (set up for you), AI provider, and optional integrations. When you
+click **Start using Pantry Raider** everything is saved and you're done.
 
-A Pi Remote install has no local app; it drives the server URL you gave the
-installer.
+A Pi Remote has no local stack. Open `http://pr.local/setup` (port 80) and
+enter the address of your Pantry Raider server there, unless you passed it as
+`REMOTE_SERVER_URL` to the installer.
 
 If `pr.local` doesn't resolve, use the device's IP:
 `http://<device-ip>:9284/`. (Some Android devices and older Windows lack mDNS;

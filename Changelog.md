@@ -10,6 +10,29 @@ All notable changes to Pantry Raider are recorded here. The format is based on
 
 ## [Unreleased]
 
+## [0.21.54] - 2026-10-15
+
+### Added
+- **A Get started guide.** The documentation site opens with a single page that takes you from choosing where to run Pantry Raider to your first scanned groceries: what you need, which install fits your hardware, each step of the setup wizard, where to find the setup code, what to back up, how updates arrive, and where to ask for help.
+
+### Fixed
+- **Installing on a server no longer adds a Linux kernel.** On a machine without the usual kernel package, such as a container or a virtual machine template, setting up Forager remote access support pulled in a whole extra kernel (a real-time one, on Debian 13). The installer now adds only the small WireGuard tools it needs.
+- **The installer explains how to run without questions.** Started where it cannot ask anything, the installer now shows the exact command for a hands-off install and where every choice is listed, and a server install no longer warns about a missing settings file it never needed.
+- **Unraid and install guides match what the app does.** A Grocy you have just installed needs no API key, because Pantry Raider sets it up on its own, and the guides, the Unraid template and the Unraid compose file now say so. Mealie is described as an option for people who already use it, the Raspberry Pi guide lists the questions the installer really asks, and the deployment guide explains both ways to run a server.
+- **Buttons are easier to hit on a phone or tablet.** On a touch screen every button, field and close button now has room for a fingertip, including the edit, move, open and consumed buttons on each inventory row, the remove button on the shopping list and the buttons on the Start Page. On a phone the inventory buttons sit on their own line under the item, so the name is no longer cut down to a few letters.
+- **The Expiring page fits a phone.** Each item now shows as one block with its amount, location, date and buttons underneath, instead of a wide table whose dates and buttons were hidden off the right edge. The four counts at the top sit two to a row.
+- **Inventory asks before marking an item consumed.** The check button on an inventory row takes the whole amount out of your stock, so it now asks first, the same way the Expiring page does.
+- **Inventory buttons work for items with an apostrophe in the name.** Moving, opening, consuming or printing a label for an item such as "Trader Joe's Salsa" did nothing. They now work for any name.
+- **Inventory works from the keyboard.** The Refrigerated, Frozen and other headings can be opened and closed with Enter or Space, and screen readers hear which item each row button acts on.
+- **Text and buttons are easier to read on the Light and Dark themes.** Grey, blue and green outline buttons and grey hint text on the plain Dark theme, the expiry colours, warnings and info text on light themes, the active scan mode on the Manage page, and the grey location badges now all stand out clearly against the page. On the Pantry Raider theme the name in the top bar and the pink badges on the meal plan are a little easier to read too.
+- **The Recipes page fits a phone.** The add-a-recipe buttons wrap onto a second line instead of pushing the page sideways.
+- **The Review page explains itself plainly.** Its intro now says what pending scans are and what the warning sign means, and on a phone each scan's buttons say Add and Discard.
+- **An empty shopping list says how to fill it.**
+- **Settings fields have names a screen reader can say.** Many settings, including the theme, the scanner type, the AI provider and model, the update channel, the backup schedules and the on and off switches, were read out with no name. Each now carries the name shown beside it.
+- **The decorative label preview shows a sample straight away.** In Settings, Printing, the preview box showed a broken picture until you typed something. It now draws a sample label when the page opens, and links on the settings panels are easier to read.
+- **Adding an item by hand points at a missing name.** Pressing Add to Queue without a name now marks the Name box and says what to type, instead of opening a pop-up over the form.
+- **The Start Page shows a tile's live count in full on a small landscape screen.** A tile such as Inventory with "6 expiring this week" no longer slices its hint text in half.
+
 ## [0.21.47] - 2026-10-15
 
 ### Fixed

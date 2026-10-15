@@ -54,7 +54,7 @@ enrichment, and cook suggestions. All are pulled by a satellite from the server.
 | `ai_token_budget` | | Editable | Editable | Device-local |
 | `cloud_base_url` | | Device-local | Device-local | Device-local |
 | `cloud_instance_token` | Secret | Editable | Editable | Editable |
-| `cloud_link_session` | | Written automatically | Written automatically | Not applicable |
+| `cloud_link_session` | Secret | Written automatically | Written automatically | Not applicable |
 | `forager_recipes_enabled` | | Editable | Editable | Not applicable |
 
 Note: `ai_extra_keys` is device-local. It is in `_SAVEABLE` and is a secret, but
@@ -503,7 +503,7 @@ The upstream link fields apply only on a Pi Remote.
 | `remote_server_url` | | Not applicable | Not applicable | Editable (satellite-only) |
 | `remote_server_ip` | | Not applicable | Not applicable | Cached automatically (satellite-only) |
 | `remote_server_host` | | Not applicable | Not applicable | Cached automatically (satellite-only) |
-| `upstream_api_key` | | Not applicable | Not applicable | Editable (satellite-only) |
+| `upstream_api_key` | Secret | Not applicable | Not applicable | Editable (satellite-only) |
 | `kiosk_pin` | Secret | Not applicable | Not applicable | Editable (satellite-only) |
 | `kiosk_readonly_when_locked` | | Not applicable | Not applicable | Editable (satellite-only) |
 | `satellite_sync_minutes` | | Not applicable | Not applicable | Editable (satellite-only) |
@@ -937,7 +937,7 @@ the fleet auto-update flag.
 | Setting | Secret | Server | Pi Hosted | Pi Remote |
 | --- | --- | --- | --- | --- |
 | `tunnel_mode` | | Editable | Editable | Device-local |
-| `tunnel_token` | | Editable | Editable | Device-local |
+| `tunnel_token` | Secret | Editable | Editable | Device-local |
 | `tunnel_url` | | Editable | Editable | Device-local |
 | `tunnel_enabled` | | Editable | Editable | Device-local |
 

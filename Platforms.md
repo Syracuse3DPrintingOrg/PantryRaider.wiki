@@ -14,8 +14,12 @@ flashed device) and stored in the app's `settings.json`. The three modes are
 defined in `service/app/config.py`:
 
 - **server.** Pantry Raider runs on a general server (NAS, mini PC, VM, and so
-  on). It connects to a separately running Grocy. This is the only non-Pi
-  mode.
+  on), with the Grocy it brings along or one you already run. This is the only
+  non-Pi mode. There are two ways to install it: the Docker install
+  (`scripts/install.sh`, or the compose file by hand), which updates through
+  the bundled Watchtower, and the on-device installer (`install.sh`) on a
+  Debian or Ubuntu machine set aside for the kitchen, which updates from signed
+  releases like a Pi appliance. [Get started](Get-Started) helps you choose.
 - **pi_hosted.** Everything runs on one Raspberry Pi: Pantry Raider plus
   Grocy. The installer offers this as two clear choices: **Pi Host Kiosk**
   (the full stack plus this device's own touchscreen/kiosk, and a Stream Deck
@@ -53,8 +57,9 @@ device-local in each mode, see the [Settings visibility matrix](Settings-Referen
 The "Install updates automatically" setting (on by default) and the update
 channel work a little differently in each mode:
 
-- A `server` install is kept current by the bundled Watchtower container (the
-  maintained `ghcr.io/nicholas-fedor/watchtower`), which checks once a day for
+- A `server` installed with Docker is kept current by the bundled Watchtower
+  container (the maintained `ghcr.io/nicholas-fedor/watchtower`), which checks
+  once a day for
   a new Pantry Raider image and recreates the app container when one is
   published. It only manages Pantry Raider's own app container and leaves any
   Watchtower you already run alone. On a server, the channel and the switch in
@@ -62,6 +67,8 @@ channel work a little differently in each mode:
   not steer Watchtower. To stay on a release line, set `PANTRYRAIDER_TAG` (for
   example `0.21`) in `.env`. To stop automatic installs, run
   `docker compose stop watchtower`.
+- A `server` set up with `install.sh` has no Watchtower. It updates the way a
+  Pi appliance does, below.
 - A `pi_hosted` appliance applies updates through the host-bridge over-the-air
   helper when the switch is on, and the in-app update control on its Settings
   page can check and apply on demand.
@@ -115,13 +122,20 @@ under Updating.
 
 The `server` and `pi_hosted` modes run the stack with Docker 24 or newer and
 Docker Compose v2. Optional backends are gated behind compose profiles, so you
-only run what you need.
+only run what you need. A Pi appliance or an `install.sh` server always runs
+its Grocy; the profiles below are the Docker install's (`docker-compose.prod.yml`).
 
 Profiles:
 
-- (default, no profile or `with-grocy`): the Pantry Raider service plus Grocy.
-- `with-mealie`: adds Mealie for recipes, meal plan, and shopping list.
+- No profile: Pantry Raider on its own (plus the Watchtower updater on the
+  Docker install), for a Grocy you already run elsewhere.
+- `with-grocy`: adds the bundled Grocy inventory. The one-command installer
+  turns this on for you.
+- `with-mealie`: adds Mealie, for people who already keep recipes there.
+  Recipes, the meal plan and the shopping list are built in without it.
 - `with-ollama`: adds Ollama for fully local AI.
+- `with-printing`: adds the print service for labels and documents.
+- `with-beszel`: adds Beszel monitoring for the host and its containers.
 
 Example enabling everything:
 

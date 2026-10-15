@@ -21,7 +21,7 @@ Pantry Raider is source-available under the [PolyForm Noncommercial License 1.0.
 > **Arrived here from HACS?** This repository also ships the Pantry Raider
 > **Home Assistant integration**. The integration is a companion, not the app:
 > it needs a running Pantry Raider install to talk to. Start with the
-> [installation guide](https://docs.pantryraider.app/first-run/) (a Raspberry
+> [installation guide](https://docs.pantryraider.app/install/) (a Raspberry
 > Pi appliance or any Docker host), then add the integration and pair it from
 > your kitchen screen; the
 > [integration guide](https://docs.pantryraider.app/home-assistant-integration/)
@@ -121,7 +121,10 @@ The default cloud model is Gemini 3.8 Flash, which is fast and has a generous fr
 
 ## Install
 
-Pick the path that matches where you're running it.
+Pick the path that matches where you're running it. The
+[Get started guide](https://docs.pantryraider.app/install/) walks through the
+whole thing, from choosing an install to your first scanned groceries, backups,
+and updates.
 
 ### Option 1 - Docker (server, NAS, Proxmox, TrueNAS, Unraid)
 
@@ -130,6 +133,8 @@ Needs [Docker](https://docs.docker.com/get-docker/) 24 or newer with Compose v2 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/Syracuse3DPrintingOrg/PantryRaider/main/scripts/install.sh | bash
 ```
+
+It sets everything up in a `foodassistant` folder in the current directory. Keep that folder: your data lives in it.
 
 Then open **http://YOUR-HOST:9284/setup** and follow the wizard: set a UI password (required by default), add an AI provider key if you want photo and receipt scanning, test, save. You don't need a Grocy key. The bundled Grocy is set up for you on first run: Pantry Raider signs itself in, creates its own key, and secures the Grocy admin account.
 
@@ -194,7 +199,9 @@ Turn a Raspberry Pi into a dedicated Pantry Raider appliance (optionally with a 
 curl -fsSL https://raw.githubusercontent.com/Syracuse3DPrintingOrg/PantryRaider/main/install.sh | bash
 ```
 
-The installer detects the board, any attached display, and any Stream Deck, then asks for the deployment mode (full **Pi Hosted** stack, or a thin **Pi Remote** that only drives a kiosk/Stream Deck for a server elsewhere) and which add-ons to enable. Nothing to edit on your PC. Full walkthrough: [docs/hardware/sd-image.md](Building-the-SD-Image).
+The installer detects the board, any attached display, and any Stream Deck, then asks for the deployment mode (full **Pi Hosted** stack, or a thin **Pi Remote** that only drives a kiosk/Stream Deck for a server elsewhere) and whether to set up label printing. Nothing to edit on your PC. Full walkthrough: [docs/hardware/sd-image.md](Building-the-SD-Image).
+
+The same command also sets up a Debian or Ubuntu machine set aside for the kitchen as a server that updates itself from signed releases, the way a Pi does. Run it there over SSH; it keeps the machine's hostname. Add `NONINTERACTIVE=1 DEPLOYMENT_MODE=server` in front of `bash` to skip the questions.
 
 ### Language, units, and timezone
 
@@ -250,7 +257,11 @@ For automated cloud backup, configure an [rclone](https://rclone.org) remote in 
 
 For automatic local backups with no cloud at all, plug a formatted USB flash drive into the device: **Settings > Backups & Updates** can save backups to a `pantryraider-backups` folder on it, on a schedule in hours or with a Back up now button. The newest 14 backups are kept and nothing else on the drive is touched. A Pi appliance saves a full stack snapshot, a satellite saves its device settings, and a server saves the app-data zip.
 
-## Troubleshooting logs
+## Getting help
+
+Found a bug, or stuck on a step? Open an issue on [GitHub](https://github.com/Syracuse3DPrintingOrg/PantryRaider/issues). Say which version you run (Settings, Backups & Updates shows it), how you installed it, and what you expected to happen. Questions about a Forager account or billing go to support@pantryraider.app. Security problems go through [SECURITY.md](Security), not a public issue.
+
+### Troubleshooting logs
 
 For support, turn on **Settings > Advanced > Debug logging** to raise the log level and write a rotating log file under the data directory, then use the Download control to grab that log. Secret values are redacted from the download. Leave it off in normal use.
 
@@ -362,20 +373,21 @@ To install exactly the locked set in a venv: `uv pip sync service/requirements.l
 
 ## Documentation
 
-- [docs/maturity.md](https://github.com/Syracuse3DPrintingOrg/PantryRaider/blob/main/docs/maturity.md) - a feature maturity matrix: which capabilities are Stable, Beta, or Experimental, and why.
+- [docs/install.md](Get-Started) - get started: choosing an install, the setup wizard, your first groceries, backups, updates, and getting help.
+- [docs/maturity.md](Feature-Maturity) - a feature maturity matrix: which capabilities are Stable, Beta, or Experimental, and why.
 - [docs/hardware.md](Hardware) - supported boards, displays and touch panels, Stream Deck models, accelerometer, and barcode scanners.
 - [docs/platforms.md](Platforms) - deployment modes (server, Pi Hosted, Pi Remote), hosting, pinned versions and ports, AI providers, and Home Assistant.
-- [docs/what-needs-internet.md](https://github.com/Syracuse3DPrintingOrg/PantryRaider/blob/main/docs/what-needs-internet.md) - a cloud-dependency matrix: what runs fully offline and what reaches out to the internet, and why.
+- [docs/what-needs-internet.md](What-Needs-the-Internet) - a cloud-dependency matrix: what runs fully offline and what reaches out to the internet, and why.
 - [docs/settings-matrix.md](Settings-Reference) - which settings are editable, inherited from the server, or device-local in each deployment mode.
 - [docs/hardware/supported-hardware.md](Supported-Hardware) - minimum specs and the board test matrix.
 - [docs/hardware/sd-image.md](Building-the-SD-Image) - flashing the ready-made SD-card image.
 - [docs/api.md](API) - REST endpoint reference.
 - [docs/AI_DECLARATIONS.md](AI-Declarations) - how AI tools were used to build Pantry Raider.
 
-These pages are also wired into an MkDocs site (`mkdocs.yml`) for browsable local docs. MkDocs and its theme are dev-only tools and are not part of the runtime requirements. To preview the site:
+These pages are published at [docs.pantryraider.app](https://docs.pantryraider.app), built with MkDocs (`mkdocs.yml`). MkDocs and its theme are dev-only tools and are not part of the runtime requirements. To preview the site:
 
 ```bash
-pip install mkdocs mkdocs-material
+pip install mkdocs-material==9.7.7   # the version the published site uses
 mkdocs serve   # then open http://127.0.0.1:8000
 ```
 
