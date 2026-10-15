@@ -10,6 +10,12 @@ All notable changes to Pantry Raider are recorded here. The format is based on
 
 ## [Unreleased]
 
+## [0.21.86] - 2026-10-15
+
+### Fixed
+- **The last few settings files also survive a power cut.** Your Stream Deck layout, Home Assistant connection status, shelf-button choices, where each best-by date came from, the setup checklist and the Bluetooth printer pairing progress are now saved the same power-safe way as the rest of Pantry Raider's live state, so pulling the plug can no longer leave one of them empty.
+- **Connecting to Forager with Google is locked to the kitchen that started it.** After you sign in with Google, Forager sends a one-time code back to your kitchen over your home network. Someone else on that network could catch the code on the way and use it to connect their own kitchen to your Forager account. Each Google sign-in now carries a secret that never leaves your kitchen, and the code only works together with it, so a caught code is useless to anyone else.
+
 ## [0.21.84] - 2026-10-15
 
 ### Fixed
