@@ -10,6 +10,11 @@ All notable changes to Pantry Raider are recorded here. The format is based on
 
 ## [Unreleased]
 
+## [0.21.14] - 2026-10-15
+
+### Fixed
+- **A kitchen screen no longer freezes for seconds after a few quick taps.** Moving between pages quickly, for example from Review to the home screen to Shopping, could leave the screen on the old page for 15 to 25 seconds before the next one opened. Each page kept a live-updates connection open for a while after you left it, and once several had piled up the browser had no connection left for the page you tapped. A page now closes its connections the moment you leave it, so every tap opens the next page straight away.
+
 ## [0.21.13] - 2026-10-15
 
 ### Fixed
