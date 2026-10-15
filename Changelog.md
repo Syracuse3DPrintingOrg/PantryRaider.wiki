@@ -10,6 +10,9 @@ All notable changes to Pantry Raider are recorded here. The format is based on
 
 ## [Unreleased]
 
+### Fixed
+- **Label previews show in the online demo.** The demo's Settings page now draws the sample food, layout and decorative labels instead of leaving an empty preview, while printing and saving stay turned off there.
+
 ## [0.21.86] - 2026-10-15
 
 ### Fixed
