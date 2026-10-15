@@ -108,11 +108,13 @@ Recognized variables: `DEPLOYMENT_MODE` (`pi_hosted` | `pi_remote` | `server`),
 `ENABLE_BOOT_SPLASH`. Anything left unset is auto-detected (kiosk/Stream Deck
 default to whether the hardware is attached).
 
-A kiosk device shows the Pantry Raider mark on screen moments after power-on
-instead of scrolling boot text, then hands the display to the app when it is
-ready. This is on by default and completely fail-safe: if the screen cannot be
-painted for any reason, the device simply keeps its plain quiet boot. Set
-`ENABLE_FB_SPLASH=false` to turn it off.
+A kiosk device shows an animated Pantry Raider screen with a progress bar
+moments after power-on instead of scrolling boot text, and keeps it up until
+the app opens on the display. The bar learns how long your device takes to
+start, so it gets more accurate after the first boot. This is on by default
+and fail-safe: if the screen cannot be shown for any reason, the device
+simply keeps its plain quiet boot. Set `ENABLE_FB_SPLASH=false` to turn it
+off.
 
 `ENABLE_BOOT_SPLASH=true` additionally installs a Plymouth boot theme (an
 animated splash that starts even earlier in boot). It stays off by default
@@ -287,7 +289,7 @@ but it does not affect the boot console).
 
 If a display is present at install time the installer offers to set up the
 kiosk: it installs `cage` + Chromium and starts `foodassistant-kiosk.service`,
-which opens the app full-screen on `tty1`. Manage it with:
+which opens the app full-screen on its own console (`tty7`). Manage it with:
 
 ```bash
 systemctl status foodassistant-kiosk
