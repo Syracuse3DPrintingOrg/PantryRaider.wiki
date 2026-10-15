@@ -149,6 +149,20 @@ docker compose --profile with-grocy up -d
 
 The start-up script must be executable (`chmod 755`), or Grocy skips it. The `with-grocy` profile is what starts the bundled inventory backend; leave it off only if you already run Grocy elsewhere.
 
+If something else on the machine already uses port 9284 or 9383, `up` stops with "port is already allocated". Pick other ports in a file named `docker-compose.override.yml` next to `docker-compose.yml`; Compose reads it on its own, and it survives downloading a new compose file later:
+
+```yaml
+services:
+  service:
+    ports: !override
+      - "0.0.0.0:9300:8000"
+  grocy:
+    ports: !override
+      - "0.0.0.0:9301:80"
+```
+
+Then open Pantry Raider on the new port. `!override` needs Docker Compose 2.24 or newer; without it the original ports stay in the list. With Grocy on another port, put its address (for example `http://YOUR-HOST:9301`) in Grocy Public URL, under Advanced in the wizard's Inventory step, so the links that open Grocy point at it.
+
 **Bundled extras** are opt-in via profiles - add any you want to the `up` command:
 
 | Profile | Starts | Notes |
