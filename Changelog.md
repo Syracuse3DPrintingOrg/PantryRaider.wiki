@@ -10,6 +10,11 @@ All notable changes to Pantry Raider are recorded here. The format is based on
 
 ## [Unreleased]
 
+## [0.21.102] - 2026-10-15
+
+### Fixed
+- **Home Assistant shows a clear message when a Pantry Raider notification has nothing to say.** Sending a notification with an empty message and no title, or one Pantry Raider refuses, now shows as a mistake in the action you can fix instead of an internal error, and nothing is sent. The Sleep screen and Wake screen buttons, and notifications, now use the same wording as the camera actions when Pantry Raider is offline or refuses the key, and a screen that cannot be changed says why.
+
 ## [0.21.100] - 2026-10-15
 
 ### Changed
