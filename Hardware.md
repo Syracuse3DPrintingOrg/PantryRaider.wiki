@@ -67,6 +67,20 @@ fine on a bare board can start failing once the accessories arrive. To check,
 run `vcgencmd get_throttled` on the device: `0x0` means healthy, anything else
 means undervoltage or throttling has occurred since boot.
 
+### If the Pi lost power or froze
+
+Pantry Raider keeps its logs in memory to spare the SD card, so they are gone
+after a restart. To still tell what happened, the Pi notes at every start
+whether it shut down cleanly the time before, when the app was last running,
+and whether the power ran short. When a start follows a power cut or a
+freeze, the Review inbox says so. The list of recent starts is in the support
+bundle (Settings, Advanced, Diagnostics) as `host/boot-history.txt`, one line
+per start. On the device itself, it is
+`/var/lib/foodassistant/boot-history.jsonl`.
+
+Restart the Pi with Reboot now in Settings, Advanced, rather than pulling the
+plug: a cut while it is writing can damage the SD card.
+
 ### The Stream Deck needs a data cable
 
 The 15 and 32 key decks (and the embedded Modules, which take a cable you

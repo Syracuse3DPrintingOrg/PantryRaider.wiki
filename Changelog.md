@@ -10,6 +10,17 @@ All notable changes to Pantry Raider are recorded here. The format is based on
 
 ## [Unreleased]
 
+## [0.21.12] - 2026-10-15
+
+### Added
+- **A Raspberry Pi now keeps a record of how each run ended.** Each time it starts, Pantry Raider notes whether the device shut down cleanly the last time, when the app was last running before that, and whether the power supply was running short. When the last stop was not clean, the Review inbox says the device lost power or froze and points at the power supply and cable. The record of recent starts is part of the support bundle, so a power cut or a freeze can be seen afterwards even though the device's own logs are cleared at every restart. Devices already in use start keeping it with the next update.
+
+### Changed
+- **The SD card in a Raspberry Pi is written to much less.** On Raspberry Pi OS Trixie, the memory the Pi swaps out now stays in RAM; it used to go to a 2 GB swap file on the SD card as well, copied there every day. This applies from the first restart after the update, which also removes the swap file, and an older swap service that failed at every start is removed. The kitchen screen's browser keeps its working files in memory and starts fresh each time the screen starts, signing itself in again as before; a screen showing another device's address keeps its files as they were. The Stream Deck and thermometer reader no longer log every request they make. Choices made on the kitchen screen itself, such as which inventory groups are folded away, now reset when the screen restarts.
+
+### Fixed
+- **Updates and start-up settings on a Raspberry Pi survive a power cut.** An update now puts each new file in place in one step, so losing power part way through no longer leaves the updater, the device helper or the Stream Deck without a working copy. Changes to the Pi's start-up files (`config.txt` and `cmdline.txt`, written when you set up a touch screen, the I2C bus, the serial port for a scanner, or the display rotation) are written whole and saved to the card at once, so a power cut can no longer leave a half-written file that stops the Pi from starting. Restarting with Reboot now in Settings, Advanced is still safer than pulling the plug.
+
 ## [0.21.3] - 2026-10-15
 
 ### Security
