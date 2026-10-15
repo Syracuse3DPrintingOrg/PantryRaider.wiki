@@ -10,8 +10,14 @@ All notable changes to Pantry Raider are recorded here. The format is based on
 
 ## [Unreleased]
 
+## [0.21.90] - 2026-10-15
+
 ### Fixed
+- **A tap wakes a dark kitchen screen from the Start Page.** The Start Page, where an idle kitchen screen rests and goes dark, never reported touches, so tapping the dark panel did nothing until a Stream Deck key or a sensor woke it. A tap now wakes it straight away. Time spent in Settings on a kitchen screen also counts as use, so the panel no longer goes dark while you are changing something there.
+- **Backups always hold a database that opens.** The backup script and the Pi's USB-drive backup now copy the Grocy, Mealie and Pantry Raider databases through SQLite's own backup while everything keeps running, instead of copying the files mid-write, which could save a copy that would not open after a restore. A USB backup is also fully written to the drive before it shows as done, so pulling the drive straight away keeps it, and the backup script always keeps your three newest backups, even when no backup has run for longer than the two weeks it keeps them.
+- **The Stream Deck Cooked key asks before it uses up your stock.** One press used to mark the recipe on the line as cooked and take its ingredients out of your inventory straight away, so a stray tap cost you real stock. Now the first press turns the key red with "Press again to mark cooked" and the kitchen screen names the recipe; press it again within five seconds to mark it cooked. Wait longer and the next press asks again. A custom macro key no longer runs the Cooked action, since a macro fires on a single press.
 - **Label previews show in the online demo.** The demo's Settings page now draws the sample food, layout and decorative labels instead of leaving an empty preview, while printing and saving stay turned off there.
+- **Forager shows its real version.** The Forager status page and health check now show the Pantry Raider release the service was built from, instead of always saying 0.1.0.
 
 ## [0.21.86] - 2026-10-15
 
