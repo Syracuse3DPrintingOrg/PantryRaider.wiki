@@ -10,6 +10,11 @@ All notable changes to Pantry Raider are recorded here. The format is based on
 
 ## [Unreleased]
 
+## [0.21.91] - 2026-10-15
+
+### Fixed
+- **Older kitchen screens stop filling their SD card with logs.** A Pi set up before mid-September kept every line Pantry Raider, Grocy and Mealie ever logged, so the log grew without end and wore on the card. After its next update it keeps at most three files of 10 MB for each of them, the same as a Pi set up today. Grocy, and Mealie if you use it, restart once during that update so the limit takes hold, and any log setting you added yourself stays as you wrote it.
+
 ## [0.21.90] - 2026-10-15
 
 ### Fixed
