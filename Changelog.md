@@ -10,6 +10,14 @@ All notable changes to Pantry Raider are recorded here. The format is based on
 
 ## [Unreleased]
 
+## [0.21.84] - 2026-10-15
+
+### Fixed
+- **Kitchen screens and health checks no longer ask Grocy and your AI service on every look.** Kitchen screens, the Docker health check and uptime monitors all check Pantry Raider's status often, and each check used to call Grocy and the AI service live. The answer is now reused for 30 seconds, so a fix to either one can take up to half a minute to show on the status page. Changing the Grocy or AI settings shows the new state straight away.
+- **Forager stays responsive while people sign in, pay or upload.** Signing in with a passkey, a payment arriving from Stripe, a cloud backup, a recipe photo or a recipe upload could each hold up every other Forager request for a moment while it saved. They now save alongside everything else.
+- **Kitchen screens are easier to tap and easier to use with a screen reader.** On a kitchen screen the links in the top bar, the menus and the Settings list are now all at least 44 pixels tall, a size a fingertip lands on reliably. The no-password notice takes one slim line at the top of the screen instead of a deep strip, the Start Page's tiles show their whole hint on a small screen, and a problem with the shopping list now reads as a plain sentence instead of a message from Grocy or Mealie. Pages that remember your choices, such as which Inventory sections are collapsed, keep working in a browser that blocks site data. Screen readers now find a main heading on Review, Kitchen Guide and Settings, and can jump between the page, its sub-page tabs and the running timers.
+- **A power cut can no longer leave a half-written scanner, recipe or thermometer file, and the kitchen screens stay responsive while they save.** Changing the scanner mode, scanning during a pantry count, starting a recipe on the line, a Home Assistant pop-up and each thermometer reading are now saved in a way that comes back whole after the power goes off, and the save happens in the background, so the screens, the Stream Deck and Home Assistant no longer wait for the SD card. The change shows everywhere straight away as before.
+
 ## [0.21.79] - 2026-10-15
 
 ### Fixed
