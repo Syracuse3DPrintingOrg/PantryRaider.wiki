@@ -109,7 +109,9 @@ navigation bar and keyboard, quiet mode, and (on a Pi appliance) the scheduled
 reboot.
 
 - **Display sleep** switches a kiosk panel off after the idle minutes; a touch,
-  key press, or Stream Deck button wakes it. On kits with the built-in
+  key press, or Stream Deck button wakes it, on any page, including the Start
+  Page, Settings and the PIN lock. Time spent changing things in Settings
+  counts as use, so the panel stays on while you work there. On kits with the built-in
   accelerometer, **Wake on motion** also wakes the screen when the device is
   moved or bumped (Auto turns it on exactly when the sensor is fitted).
 - **Split screen** shows two app pages at once, each in its own pane: side by

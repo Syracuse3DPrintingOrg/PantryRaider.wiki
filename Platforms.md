@@ -189,9 +189,11 @@ you chase something, set `PR_ACCESS_LOG=1` on the container and restart it.
 The container log itself is capped at three files of 10 MB, so it can never
 fill a card on its own. That cap covers every bundled service (Grocy, Mealie,
 Ollama, CUPS, Watchtower, Beszel) on new installs, and on servers that download
-the current compose file. A Pi appliance that is already set up keeps its
-current compose file, where only the Pantry Raider log is capped, until it is
-reflashed.
+the current compose file. A Pi appliance set up before the cap shipped gets
+the same three files of 10 MB for Pantry Raider, Grocy and Mealie on its next
+update; Grocy, and Mealie if you use it, restart once during that update so
+the limit takes hold, and any log setting you added yourself stays as you
+wrote it.
 
 To move a backend to a newer version, back up first, then bump the tag in your
 compose file and recreate just that service.
@@ -225,7 +227,8 @@ and add `Auth\` in the same place. The banner's fix names the one your Grocy
 uses.
 
 Grocy picks the change up within a few seconds; press Refresh in Pantry
-Raider. One-liner for a Grocy container named `grocy` with the standard
+Raider. `/health` and the status page reuse their last answer for up to 30
+seconds, so they can show the old error for that long after the fix. One-liner for a Grocy container named `grocy` with the standard
 sign-in:
 
 ```bash

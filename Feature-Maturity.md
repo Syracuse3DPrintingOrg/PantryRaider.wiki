@@ -123,7 +123,7 @@ yet.
 |---|---|---|
 | Managed AI proxy | Beta | AI photo analysis, receipt parsing, barcode enrichment, and shelf-life estimates without your own key, metered against a token quota. It does not write recipes, recipe ideas, or nutrition estimates; those need your own AI provider. Functional and tested, but young. |
 | Accounts, sign-in, kitchen linking | Beta | Password login, optional Google sign-in, and one-step linking of an install to an account. |
-| Two-factor authentication (Forager) | Beta | TOTP on the Forager account, including for sign-in from outside your home network. Recent. |
+| Two-factor authentication (Forager) | Beta | TOTP on the Forager account, including for sign-in from outside your home network, plus passkeys, which sign you in on their own without the code. Recent. |
 | Billing and subscriptions (Stripe) | Experimental | The trial, plan tiers, and Stripe webhook entitlements. It works, but it is the newest money-handling path and should be treated as early. |
 | Remote-access tunnel | Experimental | Reaching your kitchen from anywhere over Forager, on a server or a Pi. Depends on the tunnel and your network; newer and less proven than local access. |
 

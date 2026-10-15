@@ -182,6 +182,11 @@ is not in that zip). The same page can back up to a USB drive on a schedule or
 to cloud storage through rclone, and a Raspberry Pi's USB backups include the
 whole inventory.
 
+If you work from a clone of the Pantry Raider repository, `scripts/backup.sh`
+saves the same folders without stopping the stack, copying each database
+safely while it runs. It keeps two weeks of backups (`KEEP_DAYS`) and never
+fewer than the newest three (`MIN_KEEP`).
+
 ## Update
 
 - **Docker in one command:** a bundled updater installs each new release on

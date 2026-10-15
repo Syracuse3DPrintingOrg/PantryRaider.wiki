@@ -81,7 +81,7 @@ to one job. A new key is shown once, so copy it then.
 
 | Endpoint | Description |
 |---|---|
-| `GET /health` | Connectivity and service status |
+| `GET /health` | Connectivity and service status (the Grocy and AI checks are reused for up to 30 seconds) |
 | `GET /expiring/summary` | Urgency counts for Home Assistant sensors |
 | `GET /inventory/dashboard` | Full stock grouped by storage location |
 | `GET /admin/version` | Running version string |
