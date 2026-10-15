@@ -10,7 +10,7 @@ All notable changes to Pantry Raider are recorded here. The format is based on
 
 ## [Unreleased]
 
-## [0.21.78] - 2026-10-15
+## [0.21.79] - 2026-10-15
 
 ### Fixed
 - **Checkboxes on a kitchen screen look like checkboxes again.** In kiosk mode the filters on the Recipes page, and other checkboxes, were stretched into tall bars. They are now square and a little larger for touch.
