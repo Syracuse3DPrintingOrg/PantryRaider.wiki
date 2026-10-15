@@ -10,6 +10,19 @@ All notable changes to Pantry Raider are recorded here. The format is based on
 
 ## [Unreleased]
 
+## [0.21.78] - 2026-10-15
+
+### Fixed
+- **Checkboxes on a kitchen screen look like checkboxes again.** In kiosk mode the filters on the Recipes page, and other checkboxes, were stretched into tall bars. They are now square and a little larger for touch.
+- **The Expiring and Nutrition pages fit a kitchen screen.** On an 800x480 display the four counts at the top of each stacked one per line and pushed the rest off the screen, and each expiring item's buttons ran off the right edge. The counts now sit in one row and each item shows its buttons underneath it.
+- **Kitchen screens no longer stall while a device's key use is saved.** Every request from the Stream Deck, Home Assistant or another device that signs in with a key notes when the key was last used, and once a minute, or the first time a device shows up, that note was saved to the SD card while every other request waited. On a slow card the kitchen screens froze for a moment each time. The same went for the device's record of how it is reached (which programs and proxies called it). Both are now saved in the background and show in Settings, Security straight away as before.
+- **Signing in no longer freezes the other screens.** Checking a password is deliberately slow, about half a second on a Raspberry Pi, and it used to hold up everything else the app was doing: every kitchen screen, the Stream Deck and Home Assistant waited while someone signed in, typed a recovery code, or entered the password to download or restore a backup, change two-factor settings or create a key. These checks now run alongside everything else.
+- **Saving settings no longer pauses the kitchen screens.** Settings are written to the SD card in a way that survives a power cut, which can take up to a second on a slow card, and the screens, the Stream Deck and Home Assistant used to wait for it. The save now happens alongside them.
+- **Barcode scans, camera pictures and device actions hold up the app less on a Raspberry Pi.** Each barcode lookup, Home Assistant camera picture and call to the device's own helper set up its secure-connection settings from scratch, which takes a noticeable moment on a Pi while every other request waits. Those settings are now prepared once and reused.
+- **Starting or cancelling a timer no longer holds up the other screens.** Saving the timer list could wait several seconds behind other writes to a busy SD card, and every kitchen screen and device waited with it. The list is now saved in the background; the new timer shows everywhere straight away as before.
+- **Timers that went off more than a day ago are cleared on their own.** A finished timer stays on screen until you dismiss it, but one started from Home Assistant or a Bandit Cub in a kitchen with no screen was never dismissed, so the list kept growing and every screen loaded all of it on each update. A timer that rang over 24 hours ago is now removed.
+- **Forager keeps answering when many kitchens use its AI at once.** With a few dozen scans or receipt lines going through Forager at the same moment, it could stop answering everyone, including the website, for half a minute and then fail the scans. Forager now handles that many at once without stalling, and each scan is answered as soon as the AI replies.
+
 ## [0.21.54] - 2026-10-15
 
 ### Added
